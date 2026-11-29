@@ -50,7 +50,8 @@ function copy(b: BreedRow) {
   const mid = adult[1];
   const p3 = puppy.find((r) => r.months === 3) ?? puppy[0];
   const aw = adultWord(b);
-  const title = `${titleName(b)} 사료량, 하루 몇 g? 개월·체중별 급여량`;
+  // 2026-11-30 「사료 양」 추가 — 사람은 「사료양·사료 양」으로 3~40배 더 친다(네이버 검색광고 API), 네이버는 「사료량」과 다른 낱말로 색인. 유입을 받는 「사료량」은 맨 앞 그대로 둔다.
+  const title = `${titleName(b)} 사료량, 하루 사료 양 몇 g? 개월·체중별 급여량`;
   const description = `${nameWithAlias(b)} 하루 사료 양은 다 큰 ${fmtKg(mid.weight)}kg(중성화) 기준 건사료 ${gramText(mid.neutered)}, ${kcal(mid.neutered.kcal)} 안팎이에요. 2개월부터 ${aw}까지 개월별·체중별 사료량 표와 계산기.`;
   // 종이컵(180ml) 어림 — 알갱이 크기별 g(lib/care CUP_GRAM, 어림이라 「약」). 개는 아침저녁 두 번이 기본이라 한 번 양으로, 고양이는 하루 양으로
   const kib = careOf(b.breed_ko)?.kibble ?? 'medium';
