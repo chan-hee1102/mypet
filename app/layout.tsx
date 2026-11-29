@@ -85,8 +85,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/start/dog">처음 데려온다면</Link>
               <Link href="/guide">정보 가이드</Link>
               <Link href="/tools">계산기</Link>
-              <Link href="/month">개월별 몸무게·사료량</Link>
-              <Link href="/weight">체중별 사료량</Link>
+              <Link href="/month">개월별 사료 양·몸무게</Link>
+              <Link href="/weight">체중별 사료 양</Link>
+              <Link href="/list">품종 모아 보기</Link>
               <Link href="/compare">품종 비교</Link>
               <Link href="/age">나이별 사람 나이</Link>
               <Link href="/can-eat">먹어도 되나요</Link>

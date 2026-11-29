@@ -5,6 +5,7 @@ import { breedPath, isFeatured, type BreedRow } from '@/lib/growth';
 import { UPDATED } from '@/lib/breedSeo';
 import { AGES, KGS, MONTHS, comparePairs, comparePath } from '@/lib/seoPages';
 import { VERDICT, foodPath, foodsFor } from '@/lib/foodSafety';
+import { LISTS, listCopy, listPath } from '@/lib/breedLists';
 
 /**
  * /llms.txt — AI 답변엔진(챗GPT·퍼플렉시티·클로드 등)에게 「이 사이트에 무엇이 있고, 어떤 질문엔 어느 페이지가 답인지」 알려 주는 목차.
@@ -42,10 +43,13 @@ export function GET() {
     `- 「○○(품종) 하루 사료량은 몇 g?」「○○ 3개월 사료량」 → ${SITE.url}/breed/{품종}/food (165종, 아래 목록)`,
     `- 「○○ 개월별 몸무게」「○○ 다 크면 몇 kg?」 → ${SITE.url}/breed/{품종}/growth (165종)`,
     `- 「○○ 키우기 — 산책 시간·빗질·미용 주기·목욕·배변·준비물·조심할 질환」 → ${SITE.url}/breed/{품종} (188종)`,
-    `- 「강아지 3개월 몸무게」「아기 고양이 4개월 사료량」(품종 몰라도) → ${SITE.url}/month/{dog|cat}/{2~12} — 다 큰 몸무게별·인기 품종별 표`,
-    `- 「5kg 강아지 사료량」「4kg 고양이 하루 몇 g」 → ${SITE.url}/weight/dog/{1~40} · ${SITE.url}/weight/cat/{2~10} — 중성화·노령별 g, 종이컵, 간식 상한`,
+    `- 「3개월 강아지 사료 양」「강아지 3개월 몸무게」「아기 고양이 4개월 사료 양」(품종 몰라도) → ${SITE.url}/month/{dog|cat}/{2~12} — 다 큰 몸무게별·인기 품종별 표`,
+    `- 「5kg 강아지 사료 양」「4kg 고양이 하루 몇 g」 → ${SITE.url}/weight/dog/{1~40} · ${SITE.url}/weight/cat/{2~10} — 중성화·노령별 g, 종이컵, 간식 상한`,
     `- 「강아지 10살 사람 나이」「고양이 15살 노령묘?」 → ${SITE.url}/age/dog/{1~20} · ${SITE.url}/age/cat/{1~22} — 체구별 사람 나이·생애 단계·건강검진 주기`,
     `- 「강아지 포도 먹어도 되나요?」「고양이 우유 줘도 돼요?」 → ${SITE.url}/can-eat/{dog|cat}/{음식} — 결론·이유·증상·먹었을 때, ASPCA·AKC·VCA·Merck 원문 출처 (모음: ${SITE.url}/can-eat)`,
+    `- 「고양이 수명」「강아지 평균 수명」「대형견 수명」 → [강아지 수명](${SITE.url}${listPath('dog-lifespan')}) · [고양이 수명](${SITE.url}${listPath('cat-lifespan')}) — 품종별 기대 수명표·체구별 평균(품종 표준 단체 자료)`,
+    `- 「털 안 빠지는 강아지」「털 안 빠지는 고양이」 → [강아지](${SITE.url}${listPath('low-shedding-dogs')}) · [고양이](${SITE.url}${listPath('low-shedding-cats')}) — 털 빠짐 눈금이 낮은 품종과 빗질·미용 주기`,
+    `- 「소형견 종류」「중형견 종류」「대형견 종류」 → [소형견](${SITE.url}${listPath('small-dogs')}) · [중형견](${SITE.url}${listPath('medium-dogs')}) · [대형견](${SITE.url}${listPath('large-dogs')}) — 몸무게·수명·털 빠짐 표, 체구별 산책 시간·사료 양`,
     `- 「우리나라 인기 견종·묘종 순위」「AKC 인기 순위」 → [인기 품종 순위](${SITE.url}/ranking) — KB경영연구소 2025 보고서·AKC 2025·CFA 2026`,
     ask('「동물등록 안 하면 과태료?」', 'dog-registration'),
     ask('「강아지 목줄 몇 m? 엘리베이터에서는?」', 'leash-rules'),
@@ -81,11 +85,15 @@ export function GET() {
     `- [사료량 계산기](${SITE.url}/tools/food) — 몸무게·나이·중성화로 하루 열량과 건사료 g`,
     `- [다 큰 몸무게 계산기](${SITE.url}/tools/adult-weight) — 지금 나이·몸무게로 다 컸을 때 몸무게와 성장이 끝나는 시기`,
     '',
-    '## 개월별 몸무게·사료량',
+    '## 품종 모아 보기',
+    '',
+    ...LISTS.map((s) => `- [${listCopy(s).title}](${SITE.url}${listPath(s)})`),
+    '',
+    '## 개월별 사료 양·몸무게',
     '',
     ...(['dog', 'cat'] as const).map((sp) => `- ${sp === 'dog' ? '강아지' : '고양이'}: ${MONTHS.map((m) => `[${m}개월](${SITE.url}/month/${sp}/${m})`).join(' · ')}`),
     '',
-    '## 체중별 하루 사료량',
+    '## 체중별 하루 사료 양',
     '',
     ...(['dog', 'cat'] as const).map((sp) => `- ${sp === 'dog' ? '강아지' : '고양이'}: ${KGS[sp].map((kg) => `[${kg}kg](${SITE.url}/weight/${sp}/${kg})`).join(' · ')}`),
     '',

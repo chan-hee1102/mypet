@@ -155,7 +155,7 @@ export default function AgePage({ params }: { params: { species: string; y: stri
             </Link>
           ))}
           <Link href="/guide/dog-age-in-human-years">강아지·고양이 사람 나이 환산표</Link>
-          <Link href="/weight">체중별 사료량</Link>
+          <Link href="/weight">체중별 사료 양</Link>
         </div>
       </section>
 

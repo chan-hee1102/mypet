@@ -15,6 +15,7 @@ import { breedPath, breedSlugOf, slugMatches } from '@/lib/breedSlug';
 import { ORG_REF, socialMeta, UPDATED } from '@/lib/breedSeo';
 import { fmtKg, isFeatured, type BreedRow } from '@/lib/growth';
 import { hasLive, picksFor, type Pick, type ShopCat } from '@/lib/shop';
+import { listsForBreed } from '@/lib/breedLists';
 import { SITE } from '@/lib/site';
 
 /**
@@ -27,6 +28,9 @@ import { SITE } from '@/lib/site';
  *   ④ 법으로 정해진 것(동물등록·목줄 2m·맹견)은 lib/data/care-rules.json의 조문 그대로
  * 숫자는 lib/care.ts가 계산한다(사료 g은 lib/energy 열량식). 준비물은 lib/shop.ts가 체구·털·표시로 고른다.
  * 성장·사료량 전용 페이지가 있는 품종(isFeatured)은 그쪽이 「몸무게·사료량」 검색어를 맡는다 — 제목에서 사료량을 뺀다.
+ * 2026-11-30 제목에 「수명·털 빠짐」(네이버 월 검색량: 말티즈수명 1,170·푸들수명 890·진돗개수명 850·포메라니안털빠짐 550·비숑털빠짐 410 …
+ *   품종×수명 합이 품종×성격보다 컸는데, 제목에 없어서 이 페이지가 「○○ 수명」 30~62위였다). 「준비물」은 품종 이름과 같이 찾는 말이 아니라 뺐다.
+ *   맨 앞 「○○ 키우기」와 「성격」은 그대로 — 지금 이 페이지로 들어오는 검색(드문 품종 이름 그대로)을 건드리지 않는다.
  */
 
 /** 160자 안에서 문장 끝(요.)으로 자른다 */
@@ -51,7 +55,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const b = findBreed(params.slug);
   if (!b) return {};
   const featured = isFeatured(b.breed_ko);
-  const title = featured ? `${b.breed_ko} 키우기 — 성격·산책·미용·준비물 한눈에 | 마이펫` : `${b.breed_ko} 키우기 — 사료량·산책·미용·준비물 한눈에 | 마이펫`;
+  const title = featured ? `${b.breed_ko} 키우기 — 성격·수명·털 빠짐·산책·미용 한눈에 | 마이펫` : `${b.breed_ko} 키우기 — 성격·수명·사료량·털 빠짐·산책 한눈에 | 마이펫`;
   const p = careOf(b.breed_ko);
   const feed = feedOf(b);
   const mix = p ? mixSizesOf(b, p) : null;
@@ -438,6 +442,16 @@ export default function BreedPage({ params }: { params: { slug: string } }) {
               처음 {isDog ? '강아지' : '고양이'}를 데려온다면
             </Link>
           </div>
+          {/* 품종 모아 보기(2026-11-30) — 이 품종이 들어 있는 목록만(체구·수명·털 빠짐) */}
+          {p && !mix ? (
+            <div className="blinks">
+              {listsForBreed(p, b.species).map((x) => (
+                <Link key={x.href} href={x.href}>
+                  {x.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </section>
 
         <p className="tz-src">

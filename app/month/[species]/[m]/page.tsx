@@ -32,7 +32,7 @@ export function generateMetadata({ params }: { params: { species: string; m: str
   if (!v) return {};
   const { title, description } = monthCopy(...v);
   const url = `${SITE.url}${pathOf(...v)}`;
-  return { title: `${title} — 품종별 표 | 마이펫`, description, alternates: { canonical: url }, robots: NAVER_BING_ONLY, ...socialMeta(title, description, url) };
+  return { title: `${title} — 하루 몇 g? 품종별 표 | 마이펫`, description, alternates: { canonical: url }, robots: NAVER_BING_ONLY, ...socialMeta(title, description, url) };
 }
 
 export default function MonthPage({ params }: { params: { species: string; m: string } }) {
@@ -66,17 +66,17 @@ export default function MonthPage({ params }: { params: { species: string; m: st
             publisher: ORG_REF,
             citation: [SOURCES.nutrition, ...(s === 'dog' ? [SOURCES.growth] : [])].map((x) => ({ '@type': 'CreativeWork', name: x.title, url: x.url })),
           },
-          faqJsonLd([{ q: `${m}개월 ${sk} 몸무게와 사료량은요?`, a: answer }, ...faq]),
+          faqJsonLd([{ q: `${m}개월 ${sk} 사료 양과 몸무게는요?`, a: answer }, ...faq]),
           breadcrumbJsonLd([
             { name: '홈', url: SITE.url },
-            { name: '개월별 몸무게·사료량', url: `${SITE.url}/month` },
+            { name: '개월별 사료 양·몸무게', url: `${SITE.url}/month` },
             { name: `${m}개월 ${sk}`, url },
           ]),
         ]}
       />
 
       <nav className="gcrumb">
-        <Link href="/month">개월별 몸무게·사료량</Link> <span>›</span> {sk} <span>›</span> {m}개월
+        <Link href="/month">개월별 사료 양·몸무게</Link> <span>›</span> {sk} <span>›</span> {m}개월
       </nav>
       <h1 className="gtitle">{title}</h1>
       <p className="gquestion">
@@ -94,7 +94,7 @@ export default function MonthPage({ params }: { params: { species: string; m: st
 
       <div className="ganswer">
         <div className="ganswer-head">
-          {m}개월 {sk} 몸무게와 사료량은요?
+          {m}개월 {sk} 사료 양과 몸무게는요?
         </div>
         <p>{answer}</p>
       </div>
@@ -140,7 +140,7 @@ export default function MonthPage({ params }: { params: { species: string; m: st
       {breeds.length > 0 && (
         <section className="bsec">
           <h2>
-            인기 품종 {m}개월 몸무게·사료량
+            인기 품종 {m}개월 몸무게·사료 양
           </h2>
           <div className="gtable-wrap">
             <table className="gtable gtable--fit gtable--num">

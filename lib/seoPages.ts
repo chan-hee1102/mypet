@@ -68,10 +68,14 @@ export function monthBreedRows(s: Sp, m: number): BreedMonthRow[] {
     });
 }
 
+/**
+ * 2026-11-30 제목을 「사료 양·몸무게」로 — 네이버는 「사료량」과 「사료양」을 다른 낱말로 색인하고, 사람은 「사료 양」으로 친다
+ * (월 검색량 3개월강아지사료양 470 · 2개월강아지사료양 380 · 3개월강아지사료량 10). 유입이 없던 페이지라 바꿔도 잃을 것이 없었다.
+ */
 export function monthCopy(s: Sp, m: number) {
   const rows = monthRows(s, m);
   const sk = spKo(s);
-  const title = `${m}개월 ${sk} 몸무게·사료량`;
+  const title = `${m}개월 ${sk} 사료 양·몸무게`;
   const small = rows[s === 'dog' ? 1 : 1];
   const big = rows[rows.length - 1];
   const pct = (r: MonthRow) => `${Math.round(r.ratio * 100)}%`;
@@ -79,7 +83,7 @@ export function monthCopy(s: Sp, m: number) {
     s === 'dog'
       ? `${m}개월 ${josa(sk, '은/는')} 체급에 따라 다 큰 몸무게의 ${pct(rows[rows.length - 1])}~${pct(rows[0])}까지 자라 있어요. 다 크면 ${fmtKg(small.adult)}kg인 소형견이면 지금 약 ${fmtKg(small.weight)}kg, 하루 사료 ${small.gram}(${kcal(small.kcal)}) 안팎이고, 하루 ${mealsOf(s, m)}에 나눠 줘요.`
       : `${m}개월 ${josa(sk, '은/는')} 다 큰 몸무게의 약 ${pct(rows[1])}까지 자라 있어요(대형묘는 ${pct(big)}). 다 크면 ${fmtKg(small.adult)}kg인 고양이면 지금 약 ${fmtKg(small.weight)}kg, 하루 사료 ${small.gram}(${kcal(small.kcal)}) 안팎이고, 하루 ${mealsOf(s, m)}에 나눠 줘요.`;
-  const description = `${m}개월 ${sk} 예상 몸무게와 하루 사료량을 다 큰 몸무게별·인기 품종별 표로 정리했어요. ${answer.slice(0, 70)}…`;
+  const description = `${m}개월 ${babyKo(s)} 하루 사료 양과 예상 몸무게를 다 큰 몸무게별·인기 품종별 표로 정리했어요. ${answer.slice(0, 70)}…`;
   const faq = [
     { q: `${m}개월 ${sk} 사료는 하루 몇 번 줘요?`, a: `하루 ${mealsOf(s, m)}이에요. ${m < 6 ? '6개월 전에는 위가 작아 한 번에 많이 먹기 어려워서 여러 번 나눠 줘요.' : s === 'dog' ? '1살 무렵부터 하루 2번으로 줄여요.' : '자율급식을 한다면 하루 총량만 정해 두고 그만큼 채워 주세요.'}` },
     { q: `${m}개월 ${sk} 몸무게가 표보다 적거나 많으면요?`, a: '표는 품종 표준 체중으로 계산한 가운데 값이라 개체마다 차이가 있어요. 한두 주에 한 번 같은 시간에 몸무게를 재서 꾸준히 늘고 있는지 보세요. 갑자기 줄거나 늘지 않으면 동물병원에서 확인해 보세요.' },
@@ -109,9 +113,9 @@ export function weightCopy(s: Sp, kg: number) {
   const mid = (main.gramLo + main.gramHi) / 2;
   const cups = mid / CUP_GRAM[kib];
   const cupLine = s === 'dog' ? `종이컵으로는 아침저녁 한 번에 약 ${cupText(cups / 2)}씩이에요.` : `종이컵으로는 하루 약 ${cupText(cups)}이에요.`;
-  const title = `${kg}kg ${sk} 하루 사료량`;
+  const title = `${kg}kg ${sk} 하루 사료 양`; // 2026-11-30 「사료량」→「사료 양」(monthCopy 머리말과 같은 이유)
   const answer = `중성화한 ${kg}kg ${josa(adultKo(s), '은/는')} 하루 약 ${kcal(main.kcal)}, 건사료로 ${g(main)} 안팎이 시작점이에요. ${cupLine} 중성화하지 않았다면 ${g(rows[1].e)}으로 조금 더 필요해요.`;
-  const description = `${kg}kg ${sk} 하루 사료량은 중성화 기준 ${g(main)}(${kcal(main.kcal)})예요. 중성화 여부·노령기별 g, 종이컵 환산, 간식 상한, 이 체중의 품종까지 정리했어요.`;
+  const description = `${kg}kg ${sk} 하루 사료 양은 중성화 기준 ${g(main)}(${kcal(main.kcal)})예요. 중성화 여부·노령기별 g, 종이컵 환산, 간식 상한, 이 체중의 품종까지 정리했어요.`;
   const treat = kcal(main.kcal / 10);
   const breeds = breedsAround(s, kg);
   const faq = [

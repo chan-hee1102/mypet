@@ -6,6 +6,7 @@ import { BreedFinder, type FinderItem } from '@/components/board/BreedFinder';
 import { careProfiles } from '@/lib/care';
 import { COAT_LABEL, SIZE_LABEL } from '@/lib/careProfile';
 import { breedPath } from '@/lib/breedSlug';
+import { LISTS, LIST_CHIP, listPath } from '@/lib/breedLists';
 import { SITE } from '@/lib/site';
 
 /** 품종 안내판 목록 — 검색 유입 + 188개 품종 안내판으로 가는 허브(2026-11-19 개편: 체구·털 빠짐 거르기). */
@@ -58,6 +59,20 @@ export default function BreedIndexPage() {
             unoptimized
           />
         </header>
+        {/* 품종 모아 보기(2026-11-30) — 「소형견 종류」「털 안 빠지는 강아지」「고양이 수명」처럼 묶어서 찾는 사람에게. 칩은 같은 폭 격자(.chips) */}
+        <section className="sheet" aria-label="품종 모아 보기">
+          <h2 className="sheet-title">품종 모아 보기</h2>
+          <ul className="chips">
+            {LISTS.map((s) => (
+              <li key={s}>
+                <Link href={listPath(s)} className="chip">
+                  <b>{LIST_CHIP[s][0]}</b>
+                  <span>{LIST_CHIP[s][1]}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
         <BreedFinder items={items} />
       </div>
     </main>

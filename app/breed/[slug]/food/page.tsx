@@ -15,12 +15,16 @@ import { CUP_GRAM, careOf, cupText, shopIntro } from '@/lib/care';
 import { hasLive, picksFor } from '@/lib/shop';
 import { KGS, comparePath, pairsOf } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
+import { foodPath } from '@/lib/foodSafety';
 import { SITE } from '@/lib/site';
 
 /**
  * 품종별 사료량 — 「말티즈 사료량」「포메 3개월 사료량」「말티즈 사료 몇 g」을 노린다.
  * 다 큰 뒤 숫자는 리포트와 같은 식(lib/energy: RER × 활동계수 ÷ 3.5~4.0kcal/g).
  * 성장기는 다 큰 몸무게 대비 비율로 계수를 서서히 낮춘 mypet 방식(lib/energy growthFactor)이라 화면에 그렇게 밝힌다.
+ * 2026-11-30 설명·첫 문단에 「사료 양」 꼴을 더했다 — 네이버는 「사료량」과 「사료양」을 다른 낱말로 색인하는데(웹문서 수: 말티푸 사료량 753 /
+ *   말티푸 사료양 7,569, 우리 순위 7위 / 37위), 사람은 「사료 양」으로 더 많이 친다(월 검색량 3개월강아지사료양 470 · 3개월강아지사료량 10,
+ *   강아지사료양 620 · 강아지사료량 190). 제목은 지금 유입(말티푸 사료량 30일 176명)을 지키려고 그대로 뒀다.
  */
 
 // 운영은 false — 목록(188종)에 없는 주소를 라우팅 단계에서 진짜 404로 막는다. true면 app/loading.tsx 스트리밍이 먼저 200을 보내
@@ -33,6 +37,9 @@ export function generateStaticParams() {
 }
 
 const find = (slug: string) => featuredBreeds().find((b) => slugMatches(slug, b.breed_ko));
+/** 아래 「먹어도 되는 음식」 링크 — 네이버 월 검색량이 큰 음식(2026-11-30). 그 종 페이지가 있는 음식만(lib/foodSafety foodsFor) */
+const DOG_FOODS: [string, string][] = [['banana', '바나나'], ['apple', '사과'], ['sweet-potato', '고구마'], ['strawberry', '딸기'], ['egg', '계란']];
+const CAT_FOODS: [string, string][] = [['milk', '우유'], ['tuna', '참치'], ['banana', '바나나'], ['egg', '계란']];
 const kcal = (n: number) => `${Math.round(n / 10) * 10}kcal`;
 
 function copy(b: BreedRow) {
@@ -44,7 +51,7 @@ function copy(b: BreedRow) {
   const p3 = puppy.find((r) => r.months === 3) ?? puppy[0];
   const aw = adultWord(b);
   const title = `${titleName(b)} 사료량, 하루 몇 g? 개월·체중별 급여량`;
-  const description = `다 큰 ${josa(nameWithAlias(b), '은/는')} 하루 ${kcal(mid.neutered.kcal)}, 건사료 ${gramText(mid.neutered)} 안팎(중성화, ${fmtKg(mid.weight)}kg 기준). 2개월부터 ${aw}까지 개월별·체중별 사료량 표와 계산기.`;
+  const description = `${nameWithAlias(b)} 하루 사료 양은 다 큰 ${fmtKg(mid.weight)}kg(중성화) 기준 건사료 ${gramText(mid.neutered)}, ${kcal(mid.neutered.kcal)} 안팎이에요. 2개월부터 ${aw}까지 개월별·체중별 사료량 표와 계산기.`;
   // 종이컵(180ml) 어림 — 알갱이 크기별 g(lib/care CUP_GRAM, 어림이라 「약」). 개는 아침저녁 두 번이 기본이라 한 번 양으로, 고양이는 하루 양으로
   const kib = careOf(b.breed_ko)?.kibble ?? 'medium';
   const cups = (mid.neutered.gramLo + mid.neutered.gramHi) / 2 / CUP_GRAM[kib];
@@ -128,7 +135,7 @@ export default function BreedFoodPage({ params }: { params: { slug: string } }) 
       </nav>
 
       <h1 className="gtitle">{titleName(b)} 사료량</h1>
-      <p className="gquestion">{nameWithAlias(b)}에게 하루에 몇 g을 줘야 할까요? 개월별, 체중별 급여량을 표로 정리했어요.</p>
+      <p className="gquestion">{nameWithAlias(b)} 하루 사료 양, 몇 g을 줘야 할까요? 개월별, 체중별 급여량을 표로 정리했어요.</p>
       {/* ⚠️ 쿠팡 링크가 있는 페이지는 첫 부분에 대가성 문구(components/board/ShopCards) */}
       {live ? <Disclosure /> : null}
 
@@ -262,7 +269,7 @@ export default function BreedFoodPage({ params }: { params: { slug: string } }) 
           ))}
           {KGS[b.species as 'dog' | 'cat'].includes(Math.round(mid.weight)) && (
             <Link href={`/weight/${b.species}/${Math.round(mid.weight)}`}>
-              {Math.round(mid.weight)}kg {kindOf(b)} 사료량
+              {Math.round(mid.weight)}kg {kindOf(b)} 하루 사료 양
             </Link>
           )}
           {pairsOf(b.breed_ko).map(([x, y]) => (
@@ -270,7 +277,25 @@ export default function BreedFoodPage({ params }: { params: { slug: string } }) 
               {baseName(x)} vs {baseName(y)}
             </Link>
           ))}
+          {[3, 6].map((m) => (
+            <Link key={m} href={`/month/${b.species}/${m}`}>
+              {m}개월 {kindOf(b)} 사료 양 (다른 품종과 비교)
+            </Link>
+          ))}
           <Link href="/tools/food">강아지·고양이 사료량 계산기</Link>
+        </div>
+      </section>
+
+      {/* 간식으로 줘도 되는지(2026-11-30) — 사료량을 찾는 사람이 다음에 찾는 것. 월 검색량 강아지바나나 8,860·강아지사과 7,470·강아지고구마 3,920 */}
+      <section className="grelated">
+        <h2>{kindOf(b)}가 먹어도 되는 음식</h2>
+        <div className="blinks">
+          {(cat ? CAT_FOODS : DOG_FOODS).map(([slug, label]) => (
+            <Link key={slug} href={foodPath(b.species as 'dog' | 'cat', slug)}>
+              {kindOf(b)} {label} 먹어도 되나요?
+            </Link>
+          ))}
+          <Link href="/can-eat">먹어도 되는 음식·안 되는 음식 전체</Link>
         </div>
       </section>
 

@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd, type Faq } from '@/components/seo/SeoBits';
 import AdultWeightCalc from '@/components/tools/AdultWeightCalc';
 import {
-  babyWord, baseName, breedHealth, breedNotes, growthBasisNote, growthCare, growthFacts, growthSources, kindOf, nameWithAlias,
+  adultWord, babyWord, baseName, breedHealth, breedNotes, growthBasisNote, growthCare, growthFacts, growthSources, kindOf, nameWithAlias,
   neighbors, ORG_REF, PUBLISHED, UPDATED, socialMeta, standardNote, titleName,
 } from '@/lib/breedSeo';
 import { FEATURED_BREEDS, breedPath, breedSlugOf, featuredBreeds, fmtKg, slugMatches, type BreedRow } from '@/lib/growth';
@@ -14,6 +14,7 @@ import { Disclosure, ShopCards } from '@/components/board/ShopCards';
 import { careOf, shopIntro } from '@/lib/care';
 import { babyFirst, hasLive, picksFor } from '@/lib/shop';
 import { comparePath, pairsOf } from '@/lib/seoPages';
+import { listsForBreed } from '@/lib/breedLists';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
 import { SITE } from '@/lib/site';
 
@@ -22,6 +23,9 @@ import { SITE } from '@/lib/site';
  * 2026-09-27 조사: 이 검색어의 구글 상위는 커뮤니티 질문 글(82cook·아하)뿐이고 정리된 표가 없었다.
  * 인기 품종(lib/growth FEATURED_BREEDS)만 연다 — 검색 수요가 없는 품종까지 얇은 페이지를 늘리지 않는다.
  * ⚠️ 판정하지 않는다: 「정상」「괜찮아요」 대신 「보통 성장 속도」. 숫자는 mypet 추정값이라서.
+ * 2026-11-30 제목에 「(성견)·(성묘)」를 끼워 넣었다 — 네이버 월 검색량 말티푸성견 2,600·폼스키성견 1,280·브리티쉬숏헤어성묘 280·먼치킨성묘 250·
+ *   토이푸들성견 220인데 「말티푸 성견」에서 100위 밖이었다. 지금 유입을 받는 제목이라 원래 낱말(개월별 몸무게·다 크면 몇 kg·성장표)은
+ *   순서까지 그대로 두고 한 낱말만 더했다. 설명·첫 문단에도 「성견 몸무게」를 넣었다.
  */
 
 // 운영은 false — 목록(188종)에 없는 주소를 라우팅 단계에서 진짜 404로 막는다. true면 app/loading.tsx 스트리밍이 먼저 200을 보내
@@ -40,11 +44,12 @@ function copy(b: BreedRow) {
   const name = baseName(b);
   const at3 = f.at(3);
   const at6 = f.at(6);
-  const title = `${titleName(b)} 개월별 몸무게, 다 크면 몇 kg?`;
-  const description = `${josa(nameWithAlias(b), '은/는')} 다 크면 보통 ${f.adultText}, ${f.end.label} 거의 다 자라요. 2개월부터 ${f.lastMonth}개월까지 예상 몸무게 표와 다 큰 몸무게 계산기.`;
-  const answer = `${josa(name, '은/는')} 보통 ${f.end.label} 거의 다 자라고, 다 큰 몸무게는 ${f.adultText}이에요. 3개월 ${f.range(at3)}, 6개월 ${f.range(at6)} 안팎이 이 품종의 보통 성장 속도예요(표준 체중으로 계산한 예상 범위).`;
+  const aw = adultWord(b);
+  const title = `${titleName(b)} 개월별 몸무게, 다 크면(${aw}) 몇 kg?`;
+  const description = `${nameWithAlias(b)} ${aw} 몸무게는 보통 ${f.adultText}이고, ${f.end.label} 거의 다 자라요. 2개월부터 ${f.lastMonth}개월까지 예상 몸무게 표와 다 큰 몸무게 계산기.`;
+  const answer = `${josa(name, '은/는')} 보통 ${f.end.label} 거의 다 자라고, ${aw} 몸무게는 ${f.adultText}이에요. 3개월 ${f.range(at3)}, 6개월 ${f.range(at6)} 안팎이 이 품종의 보통 성장 속도예요(표준 체중으로 계산한 예상 범위).`;
   const faq: Faq[] = [
-    { q: `${name} 다 크면 몇 kg인가요?`, a: `표준 체중은 ${f.adultText}이에요. ${standardNote(b)} 부모 체구와 성별에 따라 이 범위를 벗어나기도 해요.` },
+    { q: `${name} 다 크면 몇 kg인가요?`, a: `${aw} 표준 체중은 ${f.adultText}이에요. ${standardNote(b)} 부모 체구와 성별에 따라 이 범위를 벗어나기도 해요.` },
     { q: `${josa(name, '은/는')} 몇 개월까지 크나요?`, a: `${f.end.label} 거의 다 자라요. 작은 품종일수록 일찍, 큰 품종일수록 늦게까지 자라요.` },
     { q: `${name} 3개월 몸무게는 보통 얼마인가요?`, a: `3개월 예상 범위는 ${f.range(at3)}이에요. 범위를 조금 벗어나도 체형이 알맞으면 흔한 개체차예요. 2주 넘게 몸무게가 늘지 않으면 병원에서 확인해 보세요.` },
     { q: `${name} 6개월 몸무게는요?`, a: `6개월 예상 범위는 ${f.range(at6)}이에요. 다 큰 몸무게의 ${Math.round((at6.min / f.adult.min) * 100)}% 안팎까지 자란 시기예요.` },
@@ -119,7 +124,7 @@ export default function BreedGrowthPage({ params }: { params: { slug: string } }
 
       <h1 className="gtitle">{titleName(b)} 개월별 몸무게</h1>
       <p className="gquestion">
-        다 크면 몇 kg일까요? {nameWithAlias(b)} {babyWord(b)}의 2개월부터 {f.lastMonth}개월까지 예상 몸무게를 정리했어요.
+        다 크면 몇 kg일까요? {nameWithAlias(b)} {babyWord(b)}의 2개월부터 {josa(adultWord(b), '이/가')} 되는 {f.lastMonth}개월까지 예상 몸무게를 정리했어요.
       </p>
       {/* ⚠️ 쿠팡 링크가 있는 페이지는 첫 부분에 대가성 문구(components/board/ShopCards) */}
       {live ? <Disclosure /> : null}
@@ -247,6 +252,11 @@ export default function BreedGrowthPage({ params }: { params: { slug: string } }
           {pairsOf(b.breed_ko).map(([x, y]) => (
             <Link key={comparePath(x, y)} href={comparePath(x, y)}>
               {baseName(x)} vs {baseName(y)}
+            </Link>
+          ))}
+          {listsForBreed(careOf(b.breed_ko), b.species).map((x) => (
+            <Link key={x.href} href={x.href}>
+              {x.label}
             </Link>
           ))}
           <Link href="/tools/adult-weight">강아지·고양이 다 큰 몸무게 계산기</Link>

@@ -1,4 +1,3 @@
-import { UPDATED } from '@/lib/breedSeo';
 import { naverBingOnlyUrls } from '@/lib/searchScope';
 
 /**
@@ -8,7 +7,9 @@ import { naverBingOnlyUrls } from '@/lib/searchScope';
 export const revalidate = 86400;
 
 export function GET() {
-  const lastmod = UPDATED; // 2026-11-19 165종으로 확대·제목 손봄 — 크게 고칠 때 lib/breedSeo UPDATED를 올린다
+  // 크게 고칠 때 올린다(2026-11-30 개월별 몸무게·개월별·체중별 제목 손봄 + 품종 모아 보기 7장). lib/breedSeo UPDATED는 가이드의
+  // 「마지막 확인」 날짜도 겸해서, 검색 제목만 고친 날에는 올리지 않고 여기만 올린다
+  const lastmod = '2026-11-30';
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${naverBingOnlyUrls()

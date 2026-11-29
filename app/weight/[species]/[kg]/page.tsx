@@ -71,17 +71,17 @@ export default function WeightPage({ params }: { params: { species: string; kg: 
             publisher: ORG_REF,
             citation: [{ '@type': 'CreativeWork', name: SOURCES.nutrition.title, url: SOURCES.nutrition.url }],
           },
-          faqJsonLd([{ q: `${kg}kg ${sk} 하루 사료량은요?`, a: answer }, ...faq]),
+          faqJsonLd([{ q: `${kg}kg ${sk} 하루 사료 양은요?`, a: answer }, ...faq]),
           breadcrumbJsonLd([
             { name: '홈', url: SITE.url },
-            { name: '체중별 사료량', url: `${SITE.url}/weight` },
+            { name: '체중별 사료 양', url: `${SITE.url}/weight` },
             { name: `${kg}kg ${sk}`, url },
           ]),
         ]}
       />
 
       <nav className="gcrumb">
-        <Link href="/weight">체중별 사료량</Link> <span>›</span> {sk} <span>›</span> {kg}kg
+        <Link href="/weight">체중별 사료 양</Link> <span>›</span> {sk} <span>›</span> {kg}kg
       </nav>
       <h1 className="gtitle">{title}</h1>
       <p className="gquestion">
@@ -91,14 +91,14 @@ export default function WeightPage({ params }: { params: { species: string; kg: 
 
       <div className="ganswer">
         <div className="ganswer-head">
-          {kg}kg {sk} 하루 사료량은요?
+          {kg}kg {sk} 하루 사료 양은요?
         </div>
         <p>{answer}</p>
       </div>
 
       <section className="bsec">
         <h2>
-          {kg}kg {sk} 상태별 하루 사료량
+          {kg}kg {sk} 상태별 하루 사료 양
         </h2>
         <div className="gtable-wrap">
           <table className="gtable gtable--fit gtable--num">
@@ -165,7 +165,7 @@ export default function WeightPage({ params }: { params: { species: string; kg: 
         <div className="blinks">
           {near.map((x) => (
             <Link key={x} href={pathOf(s, x)}>
-              {x}kg {sk} 사료량
+              {x}kg {sk} 사료 양
             </Link>
           ))}
           <Link href="/tools/food">사료량 계산기</Link>
