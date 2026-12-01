@@ -20,7 +20,9 @@ export type ShopIcon =
   | 'wand' | 'kicker' | 'tunnel' | 'harness' | 'leash' | 'poopBag' | 'tag' | 'vest' | 'muzzle' | 'brush' | 'comb' | 'rake'
   | 'rubber' | 'bottle' | 'clipper' | 'tooth' | 'wipe' | 'pad' | 'tray' | 'spray' | 'fence' | 'mat' | 'stairs' | 'bed'
   | 'coolMat' | 'crate' | 'cam' | 'tower' | 'wheel' | 'hammock' | 'litter' | 'box' | 'scratcher' | 'fountain' | 'house'
-  | 'window' | 'heater' | 'clothes' | 'carrier' | 'leaf';
+  | 'window' | 'heater' | 'clothes' | 'carrier' | 'leaf'
+  // 사료 2판 그림(2026-12-01) — 단계·종마다 다른 봉투. 선 아이콘은 bag 과 같다(CareIcon)
+  | 'foodPuppy' | 'foodAdult' | 'foodSenior' | 'foodLight' | 'foodKitten' | 'foodCat' | 'foodCatSenior' | 'foodCatLight';
 
 type P = CareProfile;
 export type Slot = {
@@ -45,14 +47,14 @@ const longish = (p: P) => ['long', 'curly', 'silky', 'double'].includes(p.coat);
 
 export const SLOTS: Slot[] = [
   // ── 강아지 · 사료 ──
-  { id: 'dog-food-puppy-small', species: 'dog', cat: 'food', title: '소형견 퍼피 사료', pick: '작은 알갱이에 「성장기」나 「퍼피」 표시가 있는 것', q: '소형견 퍼피 사료', icon: 'bag', score: (p) => (small(p) ? 6 : 0) },
-  { id: 'dog-food-adult-small', species: 'dog', cat: 'food', title: '소형견 성견 사료', pick: '작은 알갱이에 「성견」 표시가 있는 것', q: '소형견 성견 사료', icon: 'bag', score: (p) => (small(p) ? 7 : 0) },
-  { id: 'dog-food-puppy-medium', species: 'dog', cat: 'food', title: '중형견 퍼피 사료', pick: '보통 알갱이에 「성장기」 표시가 있는 것', q: '중형견 퍼피 사료', icon: 'bag', score: (p) => (mid(p) ? 6 : 0) },
-  { id: 'dog-food-adult-medium', species: 'dog', cat: 'food', title: '중형견 성견 사료', pick: '보통 알갱이에 「성견」 표시가 있는 것', q: '중형견 성견 사료', icon: 'bag', score: (p) => (mid(p) ? 7 : 0) },
-  { id: 'dog-food-puppy-large', species: 'dog', cat: 'food', title: '대형견 퍼피 사료', pick: '「대형견 성장기」 표시가 있는 것 — 포장에서 확인', q: '대형견 퍼피 사료', icon: 'bag', score: (p) => (big(p) ? 7 : 0) },
-  { id: 'dog-food-adult-large', species: 'dog', cat: 'food', title: '대형견 성견 사료', pick: '큰 알갱이에 「성견」 표시가 있는 것', q: '대형견 성견 사료', icon: 'bag', score: (p) => (big(p) ? 6 : 0) },
-  { id: 'dog-food-senior', species: 'dog', cat: 'food', title: '노령견 사료', pick: '「노령견」 표시 — 소형견은 8살, 대형견은 6살 무렵부터 보는 보호자가 많아요', q: '노령견 사료', icon: 'bag', score: () => 2 },
-  { id: 'dog-food-light', species: 'dog', cat: 'food', title: '체중 관리 사료', pick: '「라이트」·「체중 관리」 표시, 100g당 열량이 낮은 것', q: '강아지 체중관리 사료', icon: 'bag', score: (p) => (has(p, 'obesity') ? 8 : 0) },
+  { id: 'dog-food-puppy-small', species: 'dog', cat: 'food', title: '소형견 퍼피 사료', pick: '작은 알갱이에 「성장기」나 「퍼피」 표시가 있는 것', q: '소형견 퍼피 사료', icon: 'foodPuppy', score: (p) => (small(p) ? 6 : 0) },
+  { id: 'dog-food-adult-small', species: 'dog', cat: 'food', title: '소형견 성견 사료', pick: '작은 알갱이에 「성견」 표시가 있는 것', q: '소형견 성견 사료', icon: 'foodAdult', score: (p) => (small(p) ? 7 : 0) },
+  { id: 'dog-food-puppy-medium', species: 'dog', cat: 'food', title: '중형견 퍼피 사료', pick: '보통 알갱이에 「성장기」 표시가 있는 것', q: '중형견 퍼피 사료', icon: 'foodPuppy', score: (p) => (mid(p) ? 6 : 0) },
+  { id: 'dog-food-adult-medium', species: 'dog', cat: 'food', title: '중형견 성견 사료', pick: '보통 알갱이에 「성견」 표시가 있는 것', q: '중형견 성견 사료', icon: 'foodAdult', score: (p) => (mid(p) ? 7 : 0) },
+  { id: 'dog-food-puppy-large', species: 'dog', cat: 'food', title: '대형견 퍼피 사료', pick: '「대형견 성장기」 표시가 있는 것 — 포장에서 확인', q: '대형견 퍼피 사료', icon: 'foodPuppy', score: (p) => (big(p) ? 7 : 0) },
+  { id: 'dog-food-adult-large', species: 'dog', cat: 'food', title: '대형견 성견 사료', pick: '큰 알갱이에 「성견」 표시가 있는 것', q: '대형견 성견 사료', icon: 'foodAdult', score: (p) => (big(p) ? 6 : 0) },
+  { id: 'dog-food-senior', species: 'dog', cat: 'food', title: '노령견 사료', pick: '「노령견」 표시 — 소형견은 8살, 대형견은 6살 무렵부터 보는 보호자가 많아요', q: '노령견 사료', icon: 'foodSenior', score: () => 2 },
+  { id: 'dog-food-light', species: 'dog', cat: 'food', title: '체중 관리 사료', pick: '「라이트」·「체중 관리」 표시, 100g당 열량이 낮은 것', q: '강아지 체중관리 사료', icon: 'foodLight', score: (p) => (has(p, 'obesity') ? 8 : 0) },
   { id: 'dog-food-slowbowl', species: 'dog', cat: 'food', title: '천천히 먹는 식기', pick: '바닥에 홈이 파인 식기 — 허겁지겁 먹는 아이용', q: '강아지 슬로우 식기', icon: 'slowBowl', score: (p) => (has(p, 'bloat') ? 9 : has(p, 'obesity') ? 5 : 0) },
 
   // ── 강아지 · 간식 ──
@@ -110,11 +112,11 @@ export const SLOTS: Slot[] = [
   { id: 'dog-home-cam', species: 'dog', cat: 'home', title: '반려동물 홈캠', pick: '외출 중 휴대폰으로 볼 수 있는 것', q: '반려동물 홈캠', icon: 'cam', score: (p) => (has(p, 'separation') ? 8 : 0) },
 
   // ── 고양이 · 사료 ──
-  { id: 'cat-food-kitten', species: 'cat', cat: 'food', title: '키튼 사료', pick: '1살 전까지 — 「성장기」나 「키튼」 표시가 있는 것', q: '키튼 사료', icon: 'bag', score: () => 6 },
-  { id: 'cat-food-adult', species: 'cat', cat: 'food', title: '성묘 사료', pick: '「성묘」 또는 「전 연령」 표시가 있는 것', q: '성묘 사료', icon: 'bag', score: () => 7 },
+  { id: 'cat-food-kitten', species: 'cat', cat: 'food', title: '키튼 사료', pick: '1살 전까지 — 「성장기」나 「키튼」 표시가 있는 것', q: '키튼 사료', icon: 'foodKitten', score: () => 6 },
+  { id: 'cat-food-adult', species: 'cat', cat: 'food', title: '성묘 사료', pick: '「성묘」 또는 「전 연령」 표시가 있는 것', q: '성묘 사료', icon: 'foodCat', score: () => 7 },
   { id: 'cat-food-wet', species: 'cat', cat: 'food', title: '습식 캔·파우치', pick: '수분이 많은 습식 — 물을 적게 마시는 아이에게', q: '고양이 습식 캔', icon: 'can', score: (p) => (has(p, 'kidney', 'urinary') ? 9 : 6) },
-  { id: 'cat-food-senior', species: 'cat', cat: 'food', title: '노령묘 사료', pick: '「노령묘」 표시 — 10살 무렵부터 보는 보호자가 많아요', q: '노령묘 사료', icon: 'bag', score: () => 2 },
-  { id: 'cat-food-light', species: 'cat', cat: 'food', title: '체중 관리 사료', pick: '「라이트」·「체중 관리」 표시, 100g당 열량이 낮은 것', q: '고양이 체중관리 사료', icon: 'bag', score: (p) => (has(p, 'obesity') ? 8 : 0) },
+  { id: 'cat-food-senior', species: 'cat', cat: 'food', title: '노령묘 사료', pick: '「노령묘」 표시 — 10살 무렵부터 보는 보호자가 많아요', q: '노령묘 사료', icon: 'foodCatSenior', score: () => 2 },
+  { id: 'cat-food-light', species: 'cat', cat: 'food', title: '체중 관리 사료', pick: '「라이트」·「체중 관리」 표시, 100g당 열량이 낮은 것', q: '고양이 체중관리 사료', icon: 'foodCatLight', score: (p) => (has(p, 'obesity') ? 8 : 0) },
   { id: 'cat-food-bowl', species: 'cat', cat: 'food', title: '높이 있는 식기', pick: '목을 덜 숙이게 받침이 있고 넓고 얕은 그릇', q: '고양이 높이 식기', icon: 'bowl', score: (p) => (has(p, 'brachy') ? 8 : 3) },
 
   // ── 고양이 · 간식 ──

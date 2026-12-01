@@ -12,8 +12,11 @@ export type CareIconName = ShopIcon | 'heart' | 'paw' | 'law';
 const S = 'var(--ci-soft)';
 const A = 'var(--ci-acc)';
 
+const BAG = (<><path d="M13 12h22l3 7v18a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V19z" fill={S} /><path d="M10 19h28M18 12l-2 7M30 12l2 7" /><circle cx="24" cy="29" r="5.5" fill={A} /><path d="M22 28.5h.01M26 28.5h.01M24 31h.01" /></>);
 const ICONS: Record<CareIconName, ReactNode> = {
-  bag: (<><path d="M13 12h22l3 7v18a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V19z" fill={S} /><path d="M10 19h28M18 12l-2 7M30 12l2 7" /><circle cx="24" cy="29" r="5.5" fill={A} /><path d="M22 28.5h.01M26 28.5h.01M24 31h.01" /></>),
+  bag: BAG,
+  // 사료 2판(2026-12-01) — 카드에는 public/shop 그림이 나가고, 선 아이콘이 필요할 땐 bag 과 같은 모양
+  foodPuppy: BAG, foodAdult: BAG, foodSenior: BAG, foodLight: BAG, foodKitten: BAG, foodCat: BAG, foodCatSenior: BAG, foodCatLight: BAG,
   can: (<><path d="M14 14v20c0 2 4.5 3.5 10 3.5s10-1.5 10-3.5V14" fill={S} /><ellipse cx="24" cy="14" rx="10" ry="3.5" fill={A} /><path d="M14 21c0 2 4.5 3.5 10 3.5s10-1.5 10-3.5M14 28c0 2 4.5 3.5 10 3.5s10-1.5 10-3.5" /></>),
   bowl: (<><circle cx="18" cy="20" r="2.4" fill={A} /><circle cx="24" cy="18" r="2.4" fill={A} /><circle cx="30" cy="20" r="2.4" fill={A} /><path d="M7 24h34c-1 8-8 13-17 13S8 32 7 24z" fill={S} /><path d="M12 38h24" /></>),
   slowBowl: (<><path d="M7 22h34c-1 9-8 14-17 14S8 31 7 22z" fill={S} /><path d="M14 27c3-3 5 3 8 0s5 3 8 0 4 2 5 1" /><path d="M12 38h24" /></>),

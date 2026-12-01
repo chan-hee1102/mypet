@@ -9,6 +9,7 @@ import { CareIcon } from './CareIcon';
  * 브랜드·글자 없는 일반 그림이라 특정 상품을 가리키지 않는다(링크는 쿠팡 검색 결과). 목록에 없는 아이콘은 예전처럼 선 아이콘.
  */
 export const ART = new Set([
+  'foodPuppy', 'foodAdult', 'foodSenior', 'foodLight', 'foodKitten', 'foodCat', 'foodCatSenior', 'foodCatLight', // 사료 2판(2026-12-01, 원본 grid-G)
   'bag', 'can', 'bowl', 'slowBowl', 'fountain', 'bone', 'chew', 'tube', 'leaf', 'nose', 'rope', 'ring', 'plush', 'ball', 'puzzle', 'wand', 'kicker', 'tunnel',
   'harness', 'leash', 'poopBag', 'tag', 'vest', 'muzzle', 'clothes', 'carrier', 'coolMat', 'brush', 'comb', 'rake', 'rubber', 'bottle', 'clipper', 'tooth', 'wipe', 'spray',
   'pad', 'tray', 'litter', 'box', 'mat', 'fence', 'stairs', 'bed', 'crate', 'cam', 'tower', 'wheel', 'hammock', 'scratcher', 'house', 'window', 'heater',
