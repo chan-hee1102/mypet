@@ -8,6 +8,7 @@ import ContactWidget from '@/components/ContactWidget';
 import { Analytics } from '@vercel/analytics/react';
 import { Suspense } from 'react';
 import VisitTracker from '@/components/VisitTracker';
+import { ImchBeacon } from '@/components/ImchBeacon';
 import SiteJsonLd from '@/components/SiteJsonLd';
 import { Wordmark } from '@/components/Brand';
 import { SiteNav } from '@/components/SiteNav';
@@ -123,6 +124,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* 방문 기록(유입·클릭·이탈). 쿠키를 만들지 않는다 — components/VisitTracker.tsx 주석 참고.
             useSearchParams를 쓰므로 Suspense로 감싼다(없으면 전체 페이지가 CSR로 떨어진다). */}
         <Suspense fallback={null}><VisitTracker /></Suspense>
+        {/* 같은 방문·쿠팡 카드 클릭을 imch 관리 화면(픽 사이트 24곳과 같은 기준)으로도 보낸다 — components/ImchBeacon 머리말, 처리방침 1-⑤ */}
+        <ImchBeacon />
       </body>
     </html>
   );
