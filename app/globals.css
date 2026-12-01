@@ -135,6 +135,9 @@ body:has(.on-grey) .site-footer{margin-top:0;background:var(--grey100);border-to
 .biz-fold[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
 .footer-biz{margin-top:8px;line-height:1.8}
 .footer-note{line-height:1.6}
+.footer-family{line-height:1.6;color:var(--grey600)}
+.footer-family a{color:var(--grey700);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.footer-family a:hover{color:var(--grey900)}
 
 /* ── 버튼 ───────────────────────────────────────────────────── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:var(--pill);font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer;white-space:nowrap;user-select:none;transition:background-color .15s,color .15s,transform .12s var(--ease)}

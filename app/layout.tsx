@@ -104,6 +104,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/privacy"><strong>개인정보처리방침</strong></Link>
               <ContactWidget />
             </nav>
+            {/* 같은 운영자(카이랩)의 생활용품 고르기 안내판 모음 imch — 2026-12-02 사장님 「마이펫에 imch 링크」.
+                반려동물 집에서 자주 찾는 청소기(털)·공기청정기(털·냄새) 채널은 바로 잇는다. utm_source=mypet 은 imch 유입 집계용, 사이트 수는 바뀌니 숫자를 쓰지 않는다 */}
+            <p className="footer-family">
+              같은 운영자의 생활용품 고르기 안내판{' '}
+              <a href="https://imch.app/?utm_source=mypet&utm_medium=footer">imch</a>
+              <span aria-hidden="true"> · </span>
+              <a href="https://cleaner.imch.app/?utm_source=mypet&utm_medium=footer">청소기픽</a>
+              <span aria-hidden="true"> · </span>
+              <a href="https://air.imch.app/?utm_source=mypet&utm_medium=footer">공기픽</a>
+            </p>
             {/* 운영자 정보 — 결제를 걷어내 통신판매 표기 의무는 없지만, 쿠팡 파트너스 수익을 내는 사업자라 그대로 밝힌다 */}
             <details className="biz-fold">
               <summary>{SITE.company} 사업자 정보</summary>
