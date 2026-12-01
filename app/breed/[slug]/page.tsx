@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import breedData from '@/lib/breedKnowledge.json';
 import { BreedPhoto, KeyLine, Profile, Step } from '@/components/board/BreedStory';
 import { CareIcon, type CareIconName } from '@/components/board/CareIcon';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd, type Faq } from '@/components/seo/SeoBits';
 import type { ReactNode } from 'react';
 import { answerOf, careOf, feedOf, flagTexts, keyOf, metersOf, mixSizesOf, rescueOf, rulesForBreed, shopIntro, sourcesOf, type CareRule, type MixSize } from '@/lib/care';
@@ -14,7 +14,7 @@ import { BRUSH_LABEL, COAT_LABEL, SIZE_LABEL, type CareNotes, type CareProfile }
 import { breedPath, breedSlugOf, slugMatches } from '@/lib/breedSlug';
 import { ORG_REF, socialMeta, UPDATED } from '@/lib/breedSeo';
 import { fmtKg, isFeatured, type BreedRow } from '@/lib/growth';
-import { hasLive, picksFor, type Pick, type ShopCat } from '@/lib/shop';
+import { picksFor, type Pick, type ShopCat } from '@/lib/shop';
 import { listsForBreed } from '@/lib/breedLists';
 import { SITE } from '@/lib/site';
 
@@ -261,7 +261,6 @@ export default function BreedPage({ params }: { params: { slug: string } }) {
   const mix = p ? mixSizesOf(b, p) : null;
   const picks: Record<string, Pick[]> = p ? picksOf(p) : {};
   const mixPicks = mix?.map((v) => picksOf(v.p));
-  const live = [picks, ...(mixPicks ?? [])].some((pk) => cats.some((c) => hasLive(pk[c] ?? [])));
   const feed = feedOf(b);
 
   const lawFor: Partial<Record<SecKey, CareRule[]>> = p ? rulesForBreed(b.breed_ko, p) : {};
@@ -341,7 +340,6 @@ export default function BreedPage({ params }: { params: { slug: string } }) {
           {img ? <BreedPhoto img={img} name={b.breed_ko} /> : null}
           <div className="th-lead">
             {intro ? <p className="tz-lead">{intro}</p> : null}
-            {live ? <Disclosure /> : null}
           </div>
         </header>
 

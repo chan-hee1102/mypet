@@ -8,8 +8,8 @@ import { dailyFeeding } from '@/lib/energy';
 import { breedPath, featuredBreeds } from '@/lib/growth';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
 import { SITE } from '@/lib/site';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
-import { PAGE_SHOP, hasLive, picksById } from '@/lib/shop';
+import { ShopCards } from '@/components/board/ShopCards';
+import { PAGE_SHOP, picksById } from '@/lib/shop';
 
 /**
  * 「강아지 사료량 계산기」「고양이 사료 급여량」「강아지 체중별 사료량」을 노린다.
@@ -80,7 +80,6 @@ export default function FoodTool() {
   // 쿠팡 카드(2026-11-22 사장님 「전체 페이지에 다」) — 강아지 표 다음 강아지 사료, 고양이 표 다음 고양이 사료
   const dogPicks = picksById(PAGE_SHOP['tool-food-dog'].ids);
   const catPicks = picksById(PAGE_SHOP['tool-food-cat'].ids);
-  const live = hasLive(dogPicks) || hasLive(catPicks);
   return (
     <main className="container guide">
       <JsonLd
@@ -113,8 +112,6 @@ export default function FoodTool() {
       </nav>
       <h1 className="gtitle">강아지·고양이 사료량 계산기</h1>
       <p className="gquestion">몸무게와 나이만 넣으면 강아지·고양이 하루 사료량을 계산해요. 사료 포장지의 열량을 넣으면 그 사료 기준으로 바꿔 줘요.</p>
-      {/* ⚠️ 쿠팡 링크가 있는 페이지는 첫 부분에 대가성 문구(components/board/ShopCards) */}
-      {live ? <Disclosure /> : null}
 
       <FoodCalc />
 

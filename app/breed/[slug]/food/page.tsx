@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd, type Faq } from '@/components/seo/SeoBits';
 import FoodCalc from '@/components/tools/FoodCalc';
 import {
@@ -12,7 +12,7 @@ import {
 import { FEATURED_BREEDS, breedPath, breedSlugOf, featuredBreeds, fmtKg, slugMatches, type BreedRow } from '@/lib/growth';
 import { josa } from '@/lib/josa';
 import { CUP_GRAM, careOf, cupText, shopIntro } from '@/lib/care';
-import { hasLive, picksFor } from '@/lib/shop';
+import { picksFor } from '@/lib/shop';
 import { KGS, comparePath, pairsOf } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
 import { foodPath } from '@/lib/foodSafety';
@@ -100,7 +100,6 @@ export default function BreedFoodPage({ params }: { params: { slug: string } }) 
   const care = careOf(b.breed_ko);
   const foodPicks = care ? picksFor(care, 'food', 3) : [];
   const treatPicks = care ? picksFor(care, 'treat', 3) : [];
-  const live = hasLive(foodPicks) || hasLive(treatPicks);
 
   return (
     <main className="container guide">
@@ -137,8 +136,6 @@ export default function BreedFoodPage({ params }: { params: { slug: string } }) 
 
       <h1 className="gtitle">{titleName(b)} 사료량</h1>
       <p className="gquestion">{nameWithAlias(b)} 하루 사료 양, 몇 g을 줘야 할까요? 개월별, 체중별 급여량을 표로 정리했어요.</p>
-      {/* ⚠️ 쿠팡 링크가 있는 페이지는 첫 부분에 대가성 문구(components/board/ShopCards) */}
-      {live ? <Disclosure /> : null}
 
       <nav className="bsub" aria-label={`${name} 정보`}>
         <Link href={breedPath(b.breed_ko)}>성격·질환</Link>

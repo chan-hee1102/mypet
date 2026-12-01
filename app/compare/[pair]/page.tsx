@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/components/seo/SeoBits';
 import { ORG_REF, socialMeta } from '@/lib/breedSeo';
 import { breedPath, isFeatured } from '@/lib/growth';
 import { SEO_UPDATED, compareCopy, comparePairs, comparePath, compareSlug, findPair, pairsOf, spKo } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
-import { hasLive, picksFor, type Pick } from '@/lib/shop';
+import { picksFor, type Pick } from '@/lib/shop';
 import { SITE } from '@/lib/site';
 
 /**
@@ -38,7 +38,6 @@ export default function ComparePage({ params }: { params: { pair: string } }) {
   // 두 품종의 사료 카드 — 같은 카드는 한 번만, 3장까지
   const seen = new Set<string>();
   const food: Pick[] = [...picksFor(pa, 'food', 2), ...picksFor(pb, 'food', 2)].filter((p) => (seen.has(p.id) ? false : (seen.add(p.id), true))).slice(0, 3);
-  const live = hasLive(food);
   const more = [...pairsOf(a.breed_ko), ...pairsOf(b.breed_ko)].filter(([x, y]) => compareSlug(x, y) !== compareSlug(a, b));
 
   return (
@@ -78,7 +77,6 @@ export default function ComparePage({ params }: { params: { pair: string } }) {
         {A} vs {B}, 무엇이 다를까?
       </h1>
       <p className="gquestion">몸무게·수명·털 빠짐·{s === 'dog' ? '짖음' : '울음'}·미용·{s === 'dog' ? '산책' : '놀이'}·사료량을 표 한 장으로 비교했어요.</p>
-      {live ? <Disclosure /> : null}
 
       <div className="ganswer">
         <div className="ganswer-head">

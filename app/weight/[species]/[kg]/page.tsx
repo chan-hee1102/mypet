@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/components/seo/SeoBits';
 import { ORG_REF, SOURCES, baseName, socialMeta } from '@/lib/breedSeo';
 import { breedPath } from '@/lib/growth';
 import { KGS, SEO_UPDATED, adultKo, isSp, spKo, weightCopy, type Sp } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
-import { PAGE_SHOP, hasLive, picksById } from '@/lib/shop';
+import { PAGE_SHOP, picksById } from '@/lib/shop';
 import { SITE } from '@/lib/site';
 
 /**
@@ -48,7 +48,6 @@ export default function WeightPage({ params }: { params: { species: string; kg: 
   const treatKey = s === 'cat' ? 'weight-cat-treat' : kg < 10 ? 'weight-dog-treat-small' : 'weight-dog-treat-large';
   const food = picksById(PAGE_SHOP[foodKey].ids);
   const treats = picksById(PAGE_SHOP[treatKey].ids);
-  const live = hasLive(food) || hasLive(treats);
   const list = KGS[s];
   const i = list.indexOf(kg);
   const near = list.slice(Math.max(0, i - 4), i + 5).filter((x) => x !== kg);
@@ -87,7 +86,6 @@ export default function WeightPage({ params }: { params: { species: string; kg: 
       <p className="gquestion">
         {kg}kg {sk}에게 하루 몇 g을 줘야 할까요? 중성화 여부·나이별 양과 종이컵 환산, 간식 상한까지 정리했어요.
       </p>
-      {live ? <Disclosure /> : null}
 
       <div className="ganswer">
         <div className="ganswer-head">

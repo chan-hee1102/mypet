@@ -12,10 +12,13 @@ import SiteJsonLd from '@/components/SiteJsonLd';
 import { Wordmark } from '@/components/Brand';
 import { SiteNav } from '@/components/SiteNav';
 import { SHOP_LIVE } from '@/lib/shop';
+import { TopCards } from '@/components/TopCards';
+import { Disclosure } from '@/components/board/ShopCards';
+import { TOP_CARDS } from '@/lib/topCards';
 
 /*
   2026-11-19 전면 개편 — 「키우기 안내판」. 2,900원 리포트(결제·AI 답변)는 전부 걷어냈다.
-  수익은 품종별 준비물 카드의 쿠팡 파트너스 수수료(lib/shop.ts). 대가성 문구는 카드가 있는 페이지 위쪽과 꼬리말에.
+  수익은 품종별 준비물 카드의 쿠팡 파트너스 수수료(lib/shop.ts). 대가성 문구는 머리 띠 바로 아래(맨 위 「준비물 1순위」 카드 위, 2026-12-01)와 꼬리말에.
   ⚠️ 「AI」라고 부르지 않는다 — 내용은 품종 표준·수의 지침을 사람이 정리한 것이고 숫자는 계산식이다.
 */
 const TITLE = '마이펫 — 강아지·고양이 품종별 키우기 안내판';
@@ -75,6 +78,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <SiteNav />
           </div>
         </header>
+
+        {/* 모든 페이지 맨 위 「준비물 1순위」 카드 두 장 + 그 위 대가성 문구(2026-12-01). 주소로 고르는 클라이언트 컴포넌트 — 정적 생성 그대로 */}
+        <TopCards data={TOP_CARDS} disclosure={<Disclosure />} />
 
         {children}
 

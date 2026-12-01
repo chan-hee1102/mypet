@@ -3,13 +3,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CareIcon, type CareIconName } from '@/components/board/CareIcon';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, faqJsonLd, type Faq } from '@/components/seo/SeoBits';
 import { careOf, careProfiles, rulesById, type CareRule } from '@/lib/care';
 import { COAT_LABEL, SIZE_LABEL } from '@/lib/careProfile';
 import { breedPath } from '@/lib/breedSlug';
 import { socialMeta } from '@/lib/breedSeo';
-import { hasLive, picksById } from '@/lib/shop';
+import { picksById } from '@/lib/shop';
 import { SITE } from '@/lib/site';
 
 /**
@@ -131,7 +131,6 @@ export default function StartPage({ params }: { params: { species: string } }) {
   const d = DATA[sp];
   if (!d) notFound();
   const picks = picksById(d.shop);
-  const live = hasLive(picks);
   const other: Sp = sp === 'dog' ? 'cat' : 'dog';
   const total = [...careProfiles().values()].filter((p) => p.species === sp).length;
   const laws = sp === 'dog' ? rulesById('dog-registration', 'walk-leash-2m', 'walk-id-tag', 'puppy-socialization') : rulesById('cat-registration-optional', 'litter-box-count-size', 'lily-toxic-cat');
@@ -153,7 +152,6 @@ export default function StartPage({ params }: { params: { species: string } }) {
             </nav>
             <h1>{d.ko}를 처음 데려온다면</h1>
             <p className="tz-lead">{d.lead}</p>
-            {live ? <Disclosure /> : null}
           </div>
           <Image
             className="pic-hero-img"

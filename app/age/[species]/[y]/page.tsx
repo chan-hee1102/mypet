@@ -2,12 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/components/seo/SeoBits';
 import { ORG_REF, socialMeta } from '@/lib/breedSeo';
 import { AGES, AGE_SOURCES, SEO_UPDATED, ageCopy, isSp, spKo, type Sp } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
-import { PAGE_SHOP, hasLive, picksById } from '@/lib/shop';
+import { PAGE_SHOP, picksById } from '@/lib/shop';
 import { SITE } from '@/lib/site';
 
 /**
@@ -43,7 +43,6 @@ export default function AgePage({ params }: { params: { species: string; y: stri
   const sk = spKo(s);
   const key = `age-${s}-${anySenior ? 'senior' : 'adult'}`;
   const picks = picksById(PAGE_SHOP[key].ids);
-  const live = hasLive(picks);
   const list = AGES[s];
   const i = list.indexOf(y);
   const near = list.slice(Math.max(0, i - 3), i + 4).filter((x) => x !== y);
@@ -83,7 +82,6 @@ export default function AgePage({ params }: { params: { species: string; y: stri
       <p className="gquestion">
         {y}살 {sk}의 사람 나이를 {s === 'dog' ? '체구별로 ' : ''}환산하고, 노령기인지와 이 나이에 챙길 것을 정리했어요.
       </p>
-      {live ? <Disclosure /> : null}
 
       <div className="ganswer">
         <div className="ganswer-head">

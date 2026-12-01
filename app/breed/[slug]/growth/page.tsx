@@ -10,9 +10,9 @@ import {
 } from '@/lib/breedSeo';
 import { FEATURED_BREEDS, breedPath, breedSlugOf, featuredBreeds, fmtKg, slugMatches, type BreedRow } from '@/lib/growth';
 import { josa } from '@/lib/josa';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { careOf, shopIntro } from '@/lib/care';
-import { babyFirst, hasLive, picksFor } from '@/lib/shop';
+import { babyFirst, picksFor } from '@/lib/shop';
 import { comparePath, pairsOf } from '@/lib/seoPages';
 import { listsForBreed } from '@/lib/breedLists';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
@@ -87,7 +87,6 @@ export default function BreedGrowthPage({ params }: { params: { slug: string } }
   const care = careOf(b.breed_ko);
   const foodPicks = care ? babyFirst(picksFor(care, 'food', 3)) : [];
   const homePicks = care ? picksFor(care, 'home', 3) : [];
-  const live = hasLive(foodPicks) || hasLive(homePicks);
 
   return (
     <main className="container guide">
@@ -126,8 +125,6 @@ export default function BreedGrowthPage({ params }: { params: { slug: string } }
       <p className="gquestion">
         다 크면 몇 kg일까요? {nameWithAlias(b)} {babyWord(b)}의 2개월부터 {josa(adultWord(b), '이/가')} 되는 {f.lastMonth}개월까지 예상 몸무게를 정리했어요.
       </p>
-      {/* ⚠️ 쿠팡 링크가 있는 페이지는 첫 부분에 대가성 문구(components/board/ShopCards) */}
-      {live ? <Disclosure /> : null}
 
       <nav className="bsub" aria-label={`${name} 정보`}>
         <Link href={breedPath(b.breed_ko)}>성격·질환</Link>

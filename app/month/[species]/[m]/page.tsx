@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/components/seo/SeoBits';
 import { ORG_REF, PUBLISHED, SOURCES, socialMeta } from '@/lib/breedSeo';
 import { breedPath, fmtKg } from '@/lib/growth';
 import { MONTHS, SEO_UPDATED, babyKo, isSp, mealsOf, monthBreedRows, monthCopy, spKo, type Sp } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
-import { PAGE_SHOP, hasLive, picksById } from '@/lib/shop';
+import { PAGE_SHOP, picksById } from '@/lib/shop';
 import { SITE } from '@/lib/site';
 
 /**
@@ -45,7 +45,6 @@ export default function MonthPage({ params }: { params: { species: string; m: st
   const sk = spKo(s);
   const food = picksById(PAGE_SHOP[s === 'dog' ? 'month-dog-food' : 'month-cat-food'].ids);
   const kit = picksById(PAGE_SHOP[s === 'dog' ? 'month-dog-kit' : 'month-cat-kit'].ids);
-  const live = hasLive(food) || hasLive(kit);
   const i = MONTHS.indexOf(m);
 
   return (
@@ -82,7 +81,6 @@ export default function MonthPage({ params }: { params: { species: string; m: st
       <p className="gquestion">
         {m}개월 {babyKo(s)}는 몇 kg이고 하루에 몇 g을 먹을까요? 다 큰 몸무게별, 인기 품종별로 정리했어요.
       </p>
-      {live ? <Disclosure /> : null}
 
       <nav className="bsub" aria-label="개월 고르기">
         {MONTHS.map((x) => (

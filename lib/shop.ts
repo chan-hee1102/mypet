@@ -10,7 +10,7 @@ import type { CareProfile } from './careProfile';
  *   쿠팡 API(최종 승인 = 누적 판매 15만 원 뒤)가 열리면 같은 id에 실제 상품(이미지·이름)을 붙인다.
  *
  * ⚠️ 문구 규칙(표시광고법·추천보증 심사지침): pick은 「고르는 기준」(사실)만 쓴다. 효능(「~에 좋아요」「예방」「개선」)·최저가·최고 표현 금지.
- *    카드가 있는 페이지는 위쪽과 카드 묶음 위에 대가성 문구를 낸다(components/ShopCards.tsx).
+ *    대가성 문구는 모든 페이지 맨 위 「준비물 1순위」 카드 바로 위에 한 번 낸다(components/TopCards.tsx, 2026-12-01 — 문장은 components/board/ShopCards.tsx).
  */
 
 export type ShopCat = 'food' | 'treat' | 'toy' | 'walk' | 'grooming' | 'potty' | 'home';
@@ -275,6 +275,24 @@ export function rankFor(p: P, cat: ShopCat): Slot[] {
     .filter((x) => x.sc > 0)
     .sort((a, b) => b.sc - a.sc)
     .map(({ s }) => s);
+}
+
+export const ALL_CATS: ShopCat[] = ['food', 'treat', 'toy', 'walk', 'grooming', 'potty', 'home'];
+/** 「매일 쓰는 것」 — 사료·간식·배변(맨 위 카드 두 번째 장, components/TopCards) */
+export const DAILY_CATS: ShopCat[] = ['food', 'treat', 'potty'];
+
+/**
+ * 이 품종의 1순위 카드 — 여러 칸을 가로질러 점수 1위(같은 점수면 SLOTS 순서, rankFor와 같은 규칙). skip은 이미 쓴 카드.
+ * 링크 규칙은 picksFor와 같다(운영은 링크 있는 카드만). 맨 위 「준비물 1순위」 카드(lib/topCards)가 쓴다.
+ */
+export function topPick(p: P, cats: ShopCat[] = ALL_CATS, skip?: string): Pick | null {
+  const s = SLOTS.filter((x) => x.species === p.species && cats.includes(x.cat) && x.id !== skip)
+    .map((x) => ({ x, sc: x.score(p) }))
+    .filter((y) => y.sc > 0)
+    .sort((a, b) => b.sc - a.sc) // 안정 정렬 — 같은 점수는 SLOTS 순서 그대로
+    .map(({ x }) => ({ ...x, url: linkOf(x.id), why: whyOf(p, x.id) }))
+    .find((x) => x.url || SHOW_EMPTY);
+  return s ?? null;
 }
 
 /** 이 페이지에 실제로 걸린 쿠팡 링크가 하나라도 있나 — 대가성 문구를 낼지 */

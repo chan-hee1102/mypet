@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
+import { ShopCards } from '@/components/board/ShopCards';
 import { FaqList, JsonLd, breadcrumbJsonLd, faqJsonLd } from '@/components/seo/SeoBits';
 import { ORG_REF, socialMeta } from '@/lib/breedSeo';
 import { VERDICT, findFood, foodPath, foodsFor } from '@/lib/foodSafety';
 import { SEO_UPDATED, isSp, spKo, type Sp } from '@/lib/seoPages';
 import { NAVER_BING_ONLY } from '@/lib/searchScope';
-import { PAGE_SHOP, hasLive, picksById } from '@/lib/shop';
+import { PAGE_SHOP, picksById } from '@/lib/shop';
 import { SITE } from '@/lib/site';
 import { josa } from '@/lib/josa';
 
@@ -54,7 +54,6 @@ export default function CanEatPage({ params }: { params: { species: string; food
   const url = `${SITE.url}${foodPath(s, f.slug)}`;
   const key = s === 'dog' ? 'can-eat-dog' : 'can-eat-cat';
   const picks = picksById(PAGE_SHOP[key].ids);
-  const live = hasLive(picks);
   const same = foodsFor(s).filter((x) => x.slug !== f.slug && x[s].verdict === side.verdict).slice(0, 10);
   const faq = [
     ...f.aliases
@@ -99,7 +98,6 @@ export default function CanEatPage({ params }: { params: { species: string; food
       <p className="gquestion">
         <span className={vd.cls}>{vd.word}</span>
       </p>
-      {live ? <Disclosure /> : null}
 
       <div className="ganswer">
         <div className="ganswer-head">{title}</div>

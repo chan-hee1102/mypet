@@ -5,8 +5,8 @@ import { GUIDES, findGuide } from '@/lib/guides';
 import GuideBody from '@/components/GuideBody';
 import { Icon } from '@/components/icons';
 import { SITE } from '@/lib/site';
-import { Disclosure, ShopCards } from '@/components/board/ShopCards';
-import { PAGE_SHOP, hasLive, picksById } from '@/lib/shop';
+import { ShopCards } from '@/components/board/ShopCards';
+import { PAGE_SHOP, picksById } from '@/lib/shop';
 import { VERDICT, foodPath, foodsFor } from '@/lib/foodSafety';
 import { PUBLISHED, UPDATED } from '@/lib/breedSeo';
 
@@ -53,7 +53,6 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
   // 쿠팡 카드(2026-11-22 사장님 「전체 페이지에 다」) — 글 주제와 바로 이어지는 물건만(lib/shop PAGE_SHOP). 본문 다음, 자주 묻는 질문 앞
   const shop = PAGE_SHOP[g.slug];
   const picks = shop ? picksById(shop.ids) : [];
-  const live = hasLive(picks);
 
   const url = `${SITE.url}/guide/${g.slug}`;
   const related = g.related.map(findGuide).filter(Boolean);
@@ -111,8 +110,6 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
 
       <h1 className="gtitle">{g.title}</h1>
       <p className="gquestion">{g.lead}</p>
-      {/* ⚠️ 쿠팡 링크가 있는 페이지는 첫 부분에 대가성 문구(components/board/ShopCards) */}
-      {live ? <Disclosure /> : null}
 
       {/* 결론 — AI 답변엔진이 인용하는 자리. 표보다 위에 있어야 한다. */}
       <div className="ganswer">
