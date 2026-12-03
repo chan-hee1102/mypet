@@ -28,12 +28,16 @@ import { AGE_SOURCES, comparePairs, comparePath, type Sp } from './seoPages';
 /** 처음 연 날(구조화 데이터 날짜) */
 export const LIST_UPDATED = '2026-11-30';
 
-export const LISTS = ['dog-lifespan', 'cat-lifespan', 'low-shedding-dogs', 'low-shedding-cats', 'small-dogs', 'medium-dogs', 'large-dogs'] as const;
+/** 2026-12-03 「강아지 종류」(월 39,820)·「고양이 종류」(29,910) 두 장을 맨 앞에 추가 — 처음 연 날은 BREEDS_LIST_UPDATED */
+export const LISTS = ['dog-breeds', 'cat-breeds', 'dog-lifespan', 'cat-lifespan', 'low-shedding-dogs', 'low-shedding-cats', 'small-dogs', 'medium-dogs', 'large-dogs'] as const;
+export const BREEDS_LIST_UPDATED = '2026-12-03';
 export type ListSlug = (typeof LISTS)[number];
 export const isList = (s: string): s is ListSlug => (LISTS as readonly string[]).includes(s);
 export const listPath = (s: ListSlug) => `/list/${s}`;
 /** 다른 페이지에서 이 목록으로 보낼 때 쓰는 링크 글자 */
 export const LIST_LINK: Record<ListSlug, string> = {
+  'dog-breeds': '강아지 종류 전체',
+  'cat-breeds': '고양이 종류 전체',
   'dog-lifespan': '강아지 품종별 수명',
   'cat-lifespan': '고양이 품종별 수명',
   'low-shedding-dogs': '털 빠짐 적은 강아지 품종',
@@ -45,6 +49,8 @@ export const LIST_LINK: Record<ListSlug, string> = {
 
 /** 품종 안내판 목록(/breed)의 같은 폭 칩 — [굵은 이름, 작은 설명]. 휴대폰 2칸에서 잘리지 않게 짧게 */
 export const LIST_CHIP: Record<ListSlug, [string, string]> = {
+  'dog-breeds': ['강아지 종류', '체구별 전체'],
+  'cat-breeds': ['고양이 종류', '털 길이별 전체'],
   'dog-lifespan': ['강아지 수명', '품종별 수명표'],
   'cat-lifespan': ['고양이 수명', '품종별 수명표'],
   'low-shedding-dogs': ['털 적은 강아지', '털 빠짐 적은 품종'],
@@ -71,6 +77,10 @@ export type ListCopy = {
   faq: { q: string; a: string }[];
   related: { href: string; label: string }[];
   sources: { org: string; title: string; url: string }[];
+  /** 사진 칸(종류 목록만) — 많이 키우는 순서 후보. 화면이 사진 있는 품종만 앞에서 8개 쓴다(사진은 lib/breedImage, 서버에서만 읽음) */
+  gallery?: { breed_ko: string; name: string; href: string; sub: string }[];
+  /** 구조화 데이터 날짜 — 없으면 LIST_UPDATED */
+  updated?: string;
 };
 
 /** 품종 순서 — 국내 인기 품종(손으로 고른 FEATURED_BREEDS 순서) → AKC 2025 인기 순위(/ranking과 같은 자료) → 가나다 */
@@ -440,8 +450,150 @@ function sizeCopy(slug: SizeSlug): ListCopy {
   };
 }
 
+/* ───────── 종류(전체) — 2026-12-03 ─────────
+ * 「강아지 종류」「고양이 종류」는 품종을 하나씩 찾는 검색어가 아니라 「어떤 종류가 있나」를 훑어보는 검색어다 → 사진 8장 + 체구(개)·털 길이(고양이)별 전체 표.
+ * 표에는 숫자를 두지 않는다(체구·털·털 빠짐·짖음/빗질 = lib/data/care 값) — 몸무게·수명 숫자는 출처 규칙(UNTRUSTED)이 걸려 체구·수명 목록이 맡는다.
+ */
+
+type SrcRef = { org: string; title: string; url: string };
+/** 원문으로 확인한 문답(2026-12-03 조사 — 공식 단체·수의 기관 원문). 근거는 sources에 함께 싣는다 */
+const BREEDS_FAQ: { teacup: { q: string; a: string; sources: SrcRef[] } | null; shortLeg: { q: string; a: string; sources: SrcRef[] } | null } = {
+  teacup: null,
+  shortLeg: null,
+};
+
+const CAT_COATS: { label: string; coats: Coat[] }[] = [
+  { label: '짧은 털(단모) 고양이', coats: ['short', 'double', 'wire'] },
+  { label: '긴 털(장모) 고양이', coats: ['long', 'silky'] },
+  { label: '곱슬털 고양이', coats: ['curly'] },
+  { label: '털 없는 고양이', coats: ['hairless'] },
+];
+
+/** KB 2025 표의 이름 그대로(품종이 아닌 응답은 뺀다) — 「말티즈·푸들·믹스견…」 */
+const kbNames = (sp: Sp) =>
+  (KB[sp] as { name: string; breed_ko: string | null; is_breed?: boolean }[])
+    .filter((x) => x.is_breed !== false)
+    .map((x) => (x.breed_ko && !/믹스견/.test(x.breed_ko) ? baseName({ breed_ko: x.breed_ko } as BreedRow) : x.name));
+
+/** 종류 목록은 안내판 전체 수와 맞춘다(맨 위 「준비물 1순위」 카드가 「품종 130종 중」이라고 센다) — 다른 목록이 빼는 「믹스견(잡종)」·「믹스/혼혈 고양이」 줄도 넣는다 */
+function allRowsOf(sp: Sp): Row[] {
+  return BREEDS.filter((b) => b.species === sp).flatMap((b) => {
+    const p = careOf(b.breed_ko);
+    return p ? [{ b, p, name: baseName(b), mixed: isMixed(b), life: parseRange(b.life_years), kg: parseRange(b.weight_kg) }] : [];
+  });
+}
+
+function breedsCopy(sp: Sp): ListCopy {
+  const all = allRowsOf(sp);
+  const sk = sp === 'dog' ? '강아지' : '고양이';
+  const popular = [...all].sort(byPop);
+  const kb = kbNames(sp);
+  const mixed = popular.filter((r) => r.mixed);
+  const gallery = popular.slice(0, 16).map((r) => ({ breed_ko: r.b.breed_ko, name: r.name, href: link(r), sub: sp === 'dog' ? sizeOf(r) : `${SIZE_LABEL[r.p.sizeClass]} · ${coatCell(r.p.coat)}` }));
+
+  const faq: { q: string; a: string }[] = [];
+  let answer: string;
+  let tables: ListTable[];
+  let related: { href: string; label: string }[];
+  let title: string;
+  let question: string;
+
+  if (sp === 'dog') {
+    const groups = DOG_GROUPS.map((g) => ({ ...g, rs: popular.filter((r) => !r.mixed && g.cls.includes(r.p.sizeClass)) })).filter((g) => g.rs.length);
+    const pure = all.length - mixed.length;
+    answer =
+      `마이펫 품종 안내판에 있는 강아지는 ${all.length}종이에요. 공인 품종 ${pure}종을 체구로 나누면 ${groups.map((g) => `${g.label} ${g.rs.length}종`).join(', ')}이고, ` +
+      `${mixed.length ? `${listJosa(mixed, 3, '과/와')} 같은 혼합견이 ${mixed.length}종 더 있어요. ` : ''}` +
+      `우리나라에서 많이 키우는 강아지는 ${kb.slice(0, 5).join('·')} 순이에요(KB경영연구소 2025).`;
+    const table = (h2: string, rs: Row[]): ListTable => ({
+      h2,
+      cols: [{ label: '품종' }, { label: '털' }, { label: '털 빠짐' }, { label: '짖음' }],
+      rows: rs.map((r) => ({ name: r.name, href: link(r), cells: [coatCell(r.p.coat), shedCell(r.p), SHED_CELL[r.p.voice - 1]] })),
+      fit: true,
+      tall: rs.length > 25,
+    });
+    tables = [...groups.map((g) => table(`${g.label}(${g.range}) ${g.rs.length}종`, g.rs)), ...(mixed.length ? [table(`혼합견 ${mixed.length}종`, mixed)] : [])];
+    const quiet = popular.filter((r) => r.p.voice <= 1 && !r.mixed);
+    const low = popular.filter((r) => r.p.shedding <= 1);
+    const danger = popular.filter((r) => r.p.flags.includes('dangerous'));
+    faq.push(
+      { q: '강아지 품종은 모두 몇 가지예요?', a: `세계 단체마다 인정하는 품종 수가 달라요. 마이펫 안내판에는 국내에서 키우거나 찾는 품종 위주로 ${all.length}종을 정리했고, 품종마다 사료 양·산책·미용·준비물을 따로 볼 수 있어요.` },
+      { q: '많이 키우는 강아지 품종은요?', a: `KB경영연구소 「2025 한국 반려동물 보고서」에서 많이 키운다고 답한 순서는 ${josa(kb.join('·'), '이에요/예요')}.` },
+      ...(low.length ? [{ q: '털이 덜 빠지는 강아지는요?', a: `털 빠짐 눈금이 「아주 적은」 품종은 ${names(low, 6)} 등 ${low.length}종이에요. 대신 빗질·미용이 자주 필요한 품종이 많아요.` }] : []),
+      ...(quiet.length ? [{ q: '덜 짖는 강아지는요?', a: `품종 안내판의 짖음 눈금이 가장 낮은 품종은 ${names(quiet, 6)} 등 ${quiet.length}종이에요. 같은 품종이라도 훈련과 환경에 따라 달라요.` }] : []),
+      ...(mixed.length ? [{ q: `${josa(names(mixed, 2), '은/는')} 품종인가요?`, a: `두 품종을 섞은 혼합견이라 공인 품종 표준이 없어요. 그래서 다 큰 몸무게·수명도 부모 품종을 기준으로 넓게 잡아요.` }] : []),
+      ...(BREEDS_FAQ.teacup ? [{ q: BREEDS_FAQ.teacup.q, a: BREEDS_FAQ.teacup.a }] : []),
+      ...(danger.length ? [{ q: '맹견으로 정해진 품종은요?', a: `${listJosa(danger, 6, '은/는')} 동물보호법상 맹견이라 사육허가·책임보험 같은 의무가 있어요.` }] : []),
+    );
+    title = `강아지 종류 ${all.length}종 — 소형견·중형견·대형견 품종 이름과 특징`;
+    question = `강아지 ${all.length}종을 체구별로 나눠 털·털 빠짐·짖음을 한 표에 정리했어요. 많이 키우는 품종은 사진으로 먼저 보여 드려요.`;
+    related = [
+      { href: listPath('small-dogs'), label: LIST_LINK['small-dogs'] },
+      { href: listPath('medium-dogs'), label: LIST_LINK['medium-dogs'] },
+      { href: listPath('large-dogs'), label: LIST_LINK['large-dogs'] },
+      { href: listPath('low-shedding-dogs'), label: LIST_LINK['low-shedding-dogs'] },
+      { href: listPath('dog-lifespan'), label: '강아지 수명' },
+      { href: listPath('cat-breeds'), label: '고양이 종류' },
+      ...(danger.length ? [{ href: '/guide/dangerous-dogs', label: '맹견 5종과 사육허가제·책임보험' }] : []),
+    ];
+  } else {
+    const groups = CAT_COATS.map((g) => ({ ...g, rs: popular.filter((r) => g.coats.includes(r.p.coat)) })).filter((g) => g.rs.length);
+    const big = popular.filter((r) => r.p.sizeClass === 'large');
+    answer =
+      `마이펫 품종 안내판에 있는 고양이는 ${all.length}종이에요. 털 길이로 나누면 ${groups.map((g) => `${g.label.replace(/ 고양이$/, '')} ${g.rs.length}종`).join(', ')}이에요. ` +
+      `우리나라에서 많이 키우는 고양이는 ${kb.slice(0, 5).join('·')} 순이에요(KB경영연구소 2025).`;
+    const table = (h2: string, rs: Row[]): ListTable => ({
+      h2,
+      cols: [{ label: '품종' }, { label: '체구' }, { label: '털 빠짐' }, { label: '빗질' }],
+      rows: rs.map((r) => ({ name: r.name, href: link(r), cells: [SIZE_LABEL[r.p.sizeClass], shedCell(r.p), BRUSH_LABEL[r.p.brushing]] })),
+      fit: true,
+      tall: rs.length > 25,
+    });
+    tables = groups.map((g) => table(`${g.label} ${g.rs.length}종`, g.rs));
+    const hairless = popular.filter((r) => r.p.coat === 'hairless');
+    faq.push(
+      { q: '고양이 품종은 모두 몇 가지예요?', a: `등록 단체마다 인정하는 품종 수가 달라요. 마이펫 안내판에는 ${all.length}종을 정리했고, 품종마다 사료 양·빗질·화장실·준비물을 따로 볼 수 있어요.` },
+      { q: '많이 키우는 고양이 품종은요?', a: `KB경영연구소 「2025 한국 반려동물 보고서」에서 많이 키운다고 답한 순서는 ${josa(kb.join('·'), '이에요/예요')}.` },
+      ...(big.length ? [{ q: '덩치가 큰 고양이 품종은요?', a: `품종 안내판에서 대형으로 분류한 고양이는 ${names(big, 6)} 등 ${big.length}종이에요.` }] : []),
+      ...(hairless.length ? [{ q: '털 없는 고양이는요?', a: `${listJosa(hairless, 3, '이/가')} 있어요. 털이 없는 대신 피부를 자주 닦아 주고 추위를 막아 줘야 해요.` }] : []),
+      ...(BREEDS_FAQ.shortLeg ? [{ q: BREEDS_FAQ.shortLeg.q, a: BREEDS_FAQ.shortLeg.a }] : []),
+    );
+    title = `고양이 종류 ${all.length}종 — 단모·장모·털 없는 고양이 품종 이름과 특징`;
+    question = `고양이 ${all.length}종을 털 길이별로 나눠 체구·털 빠짐·빗질을 한 표에 정리했어요. 많이 키우는 품종은 사진으로 먼저 보여 드려요.`;
+    related = [
+      { href: listPath('low-shedding-cats'), label: LIST_LINK['low-shedding-cats'] },
+      { href: listPath('cat-lifespan'), label: '고양이 수명' },
+      { href: breedPath('코리안숏헤어'), label: '코리안숏헤어 키우기' },
+      { href: listPath('dog-breeds'), label: '강아지 종류' },
+    ];
+  }
+
+  return {
+    sp,
+    title,
+    description: cut(answer),
+    question,
+    answerHead: `${sk} 종류는 몇 가지예요?`,
+    answer,
+    tables,
+    faq,
+    related: [...related, { href: '/breed', label: '품종 안내판 — 체구·털 빠짐으로 거르기' }, { href: '/ranking', label: '인기 품종 순위' }],
+    sources: [
+      ...orgsOf(all),
+      KB_SOURCE,
+      ...((sp === 'dog' ? BREEDS_FAQ.teacup : BREEDS_FAQ.shortLeg)?.sources ?? []),
+    ],
+    gallery,
+    updated: BREEDS_LIST_UPDATED,
+  };
+}
+
 export function listCopy(slug: ListSlug): ListCopy {
   switch (slug) {
+    case 'dog-breeds':
+      return breedsCopy('dog');
+    case 'cat-breeds':
+      return breedsCopy('cat');
     case 'dog-lifespan':
       return lifespanCopy('dog');
     case 'cat-lifespan':
@@ -466,5 +618,6 @@ export function listsForBreed(p: CareProfile | null, species: string): { href: s
   }
   out.push({ href: listPath(dog ? 'dog-lifespan' : 'cat-lifespan'), label: LIST_LINK[dog ? 'dog-lifespan' : 'cat-lifespan'] });
   if (p.shedding <= 2) out.push({ href: listPath(dog ? 'low-shedding-dogs' : 'low-shedding-cats'), label: LIST_LINK[dog ? 'low-shedding-dogs' : 'low-shedding-cats'] });
+  out.push({ href: listPath(dog ? 'dog-breeds' : 'cat-breeds'), label: LIST_LINK[dog ? 'dog-breeds' : 'cat-breeds'] });
   return out;
 }

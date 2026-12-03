@@ -11,6 +11,8 @@ import Link from 'next/link';
 import { CUP_GRAM, cupText, rescueOf, type CareRule } from '@/lib/care';
 import { dailyFeeding } from '@/lib/energy';
 import { KITTEN_WEIGHT } from '@/lib/kittenWeight';
+import FEED from '@/lib/data/feeding-guides.json';
+import { foodPath } from '@/lib/foodSafety';
 
 /*
   가이드 본문 — **전부 우리 데이터에서 만든다.**
@@ -463,6 +465,183 @@ function LawBody({ guide }: { guide: Guide }) {
   );
 }
 
+/* ───────── 사료·간식 고르기(2026-12-03) — 핵심 정리 + 체중별 표. 숫자는 lib/data/feeding-guides.json(원문 확인 값)·lib/energy ───────── */
+
+const r1 = (n: number) => Math.round(n);
+/** 그 열량이 그 음식 몇 g인가 — kcal ÷ (100g당 kcal) × 100 */
+const gramsOf = (kcal: number, kcal100: number) => r1((kcal / kcal100) * 100).toLocaleString('ko-KR');
+
+function FreshTables() {
+  const { dryKcalPerKg: dry, wetKcalPerKg: wet } = FEED.densityExample;
+  const kgs = [3, 5, 7, 10, 15, 20, 30];
+  const fmt = (n: number) => n.toLocaleString('ko-KR');
+  return (
+    <>
+      <h2>같은 열량, 음식마다 다른 무게</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>몸무게</th><th className="num">하루 열량</th><th className="num">{fmt(dry)}kcal/kg 건사료</th><th className="num">{fmt(wet)}kcal/kg 캔</th></tr></thead>
+          <tbody>
+            {kgs.map((kg) => {
+              const kcal = Math.round(dailyFeeding('dog', kg, 36, true).kcal / 10) * 10;
+              return (
+                <tr key={kg}>
+                  <td><b>{kg}kg</b></td>
+                  <td className="num">{kcal.toLocaleString('ko-KR')}kcal</td>
+                  <td className="num">약 {gramsOf(kcal, dry / 10)}g</td>
+                  <td className="num">약 {gramsOf(kcal, wet / 10)}g</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="gnote">
+        <Icon name="info" size={15} /> 하루 열량은 중성화한 성견 기준(70 × 몸무게의 0.75제곱 × 1.6)이에요. 두 사료의 열량은 Tufts 수의대가 예로 든 값이라, 실제로는 포장에 적힌 열량(kcal/kg)으로 나눠 주세요.{' '}
+        <Link href="/tools/food">사료량 계산기</Link>
+      </p>
+      <h2>7일에 걸쳐 바꾸기</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>날</th><th className="num">기존 음식</th><th className="num">새 음식</th></tr></thead>
+          <tbody>
+            {FEED.transition.newPct.map((pct, i) => (
+              <tr key={i}>
+                <td><b>{i + 1}일째</b></td>
+                <td className="num">{100 - pct ? `${100 - pct}%` : '-'}</td>
+                <td className="num">{pct}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function TreatTables() {
+  const limit = FEED.treatLimit.byKg as Record<string, number>;
+  const [sweet, chicken] = FEED.treatFoods;
+  const kgs = [2, 4, 6, 8, 10, 15, 20, 30, 40];
+  const ten = limit['10'];
+  return (
+    <>
+      <h2>몸무게별 하루 간식 한도</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>몸무게</th><th className="num">간식 한도</th><th className="num">{sweet.name}</th><th className="num">{chicken.name}</th></tr></thead>
+          <tbody>
+            {kgs.map((kg) => (
+              <tr key={kg}>
+                <td><b>{kg}kg</b></td>
+                <td className="num">{limit[String(kg)]}kcal</td>
+                <td className="num">약 {gramsOf(limit[String(kg)], sweet.kcal100)}g</td>
+                <td className="num">약 {gramsOf(limit[String(kg)], chicken.kcal100)}g</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="gnote">
+        <Icon name="info" size={15} /> 간식 한도는 WSAVA 표(하루 열량의 10%, 건강한 평균 성견)예요. 재료 g은 그 한도를 한 가지 재료로만 채웠을 때의 무게라, 다른 간식을 함께 준 날은 그만큼 줄여 주세요.
+      </p>
+      <h2>재료별 100g 열량</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>재료</th><th className="num">100g 열량</th><th className="num">10kg 개 하루 한도면</th></tr></thead>
+          <tbody>
+            {FEED.treatFoods.map((f) => (
+              <tr key={f.name}>
+                <td><Link href={foodPath('dog', f.canEat)}><b>{f.name}</b></Link></td>
+                <td className="num">{f.kcal100}kcal</td>
+                <td className="num">약 {gramsOf(ten, f.kcal100)}g</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+function WetDryTables() {
+  const { dryKcalPerG: dry, wetKcalPerG: wet } = FEED.catDensity;
+  const range = (lo: number, hi: number) => (lo === hi ? `${lo}` : `${lo}~${hi}`);
+  const g = (kcal: number, perG: number) => Math.round(kcal / perG);
+  return (
+    <>
+      <h2>몸무게별 하루 열량과 사료 무게</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>몸무게</th><th className="num">하루 열량</th><th className="num">건식만</th><th className="num">습식만</th></tr></thead>
+          <tbody>
+            {FEED.catDaily.rows.map((r) => (
+              <tr key={r.kg}>
+                <td><b>{r.kg}kg</b></td>
+                <td className="num">{range(r.lo, r.hi)}kcal</td>
+                <td className="num">{range(g(r.lo, dry), g(r.hi, dry))}g</td>
+                <td className="num">{range(g(r.lo, wet), g(r.hi, wet))}g</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h2>반반 섞어 줄 때</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>몸무게</th><th className="num">습식(열량 절반)</th><th className="num">건식(열량 절반)</th></tr></thead>
+          <tbody>
+            {FEED.catDaily.rows.map((r) => (
+              <tr key={r.kg}>
+                <td><b>{r.kg}kg</b></td>
+                <td className="num">{range(g(r.lo / 2, wet), g(r.hi / 2, wet))}g</td>
+                <td className="num">{range(g(r.lo / 2, dry), g(r.hi / 2, dry))}g</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="gnote">
+        <Icon name="info" size={15} /> 하루 열량은 WSAVA 표(이상적 체형의 건강한 성묘 평균)예요. 사료 무게는 건식 1g에 {dry}kcal, 습식 1g에 {wet}kcal로 계산한 예라, 실제로는 포장에 적힌 열량으로 나눠 주세요. 고양이마다 필요한 양이 달라서 처음엔 2주마다 몸무게를 재며 맞춰요.
+      </p>
+      <h2>사료 바꾸는 순서</h2>
+      <div className="gtable-wrap">
+        <table className="gtable gtable--num gtable--fit">
+          <thead><tr><th>날</th><th className="num">원래 사료</th><th className="num">새 사료</th></tr></thead>
+          <tbody>
+            {FEED.catTransition.newPct.map((pct, i) => (
+              <tr key={i}>
+                <td><b>{i + 1}일째</b></td>
+                <td className="num">{100 - pct ? `${100 - pct}%` : '-'}</td>
+                <td className="num">{pct}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+/** 사료·간식 고르기 — 핵심 정리(출처 기관은 각 줄 괄호) → 체중별 표 */
+function FeedingBody({ guide }: { guide: Guide }) {
+  return (
+    <>
+      {guide.points?.length ? (
+        <>
+          <h2>핵심 정리</h2>
+          <ul className="glist">
+            {guide.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {guide.feedTable === 'fresh' ? <FreshTables /> : guide.feedTable === 'treat' ? <TreatTables /> : guide.feedTable === 'wet-dry' ? <WetDryTables /> : null}
+    </>
+  );
+}
+
 export default function GuideBody({ guide }: { guide: Guide }) {
   switch (guide.body) {
     case 'toxic-foods':  return <ToxicTable species={guide.species ?? 'dog'} />;
@@ -476,5 +655,6 @@ export default function GuideBody({ guide }: { guide: Guide }) {
     case 'cup-grams':    return <CupGramsTable />;
     case 'kitten-weight': return <KittenWeightTable />;
     case 'law':          return <LawBody guide={guide} />;
+    case 'feeding':      return <FeedingBody guide={guide} />;
   }
 }

@@ -56,6 +56,8 @@ export const SLOTS: Slot[] = [
   { id: 'dog-food-senior', species: 'dog', cat: 'food', title: '노령견 사료', pick: '「노령견」 표시 — 소형견은 8살, 대형견은 6살 무렵부터 보는 보호자가 많아요', q: '노령견 사료', icon: 'foodSenior', score: () => 2 },
   { id: 'dog-food-light', species: 'dog', cat: 'food', title: '체중 관리 사료', pick: '「라이트」·「체중 관리」 표시, 100g당 열량이 낮은 것', q: '강아지 체중관리 사료', icon: 'foodLight', score: (p) => (has(p, 'obesity') ? 8 : 0) },
   { id: 'dog-food-slowbowl', species: 'dog', cat: 'food', title: '천천히 먹는 식기', pick: '바닥에 홈이 파인 식기 — 허겁지겁 먹는 아이용', q: '강아지 슬로우 식기', icon: 'slowBowl', score: (p) => (has(p, 'bloat') ? 9 : has(p, 'obesity') ? 5 : 0) },
+  // 2026-12-03 사료·간식 가이드 전용(품종 페이지에는 안 붙는다 — score 0, PAGE_SHOP으로만)
+  { id: 'dog-food-fresh', species: 'dog', cat: 'food', title: '강아지 화식', pick: '포장에 먹일 나이(성장기·성견)와 하루 급여량이 적힌 것', q: '강아지 화식', icon: 'bowl', score: () => 0 },
 
   // ── 강아지 · 간식 ──
   { id: 'dog-treat-training', species: 'dog', cat: 'treat', title: '훈련용 작은 간식', pick: '한 알이 작고 열량이 낮은 것 — 하루 열량의 10% 안에서', q: '강아지 훈련용 간식', icon: 'bone', score: () => 6 },
@@ -63,6 +65,7 @@ export const SLOTS: Slot[] = [
   { id: 'dog-treat-dental-large', species: 'dog', cat: 'treat', title: '중·대형견 덴탈껌', pick: '포장에 적힌 체중 범위가 우리 아이에게 맞는 크기', q: '대형견 덴탈껌', icon: 'chew', score: (p) => (small(p) ? 0 : has(p, 'dental') ? 8 : 5) },
   { id: 'dog-treat-longchew', species: 'dog', cat: 'treat', title: '오래 씹는 간식', pick: '통째로 삼킬 수 없는 크기 — 씹는 동안은 곁에서 지켜보기', q: '대형견 오래 씹는 간식', icon: 'chew', score: (p) => (p.chewer >= 4 ? 7 : 0) },
   { id: 'dog-treat-single', species: 'dog', cat: 'treat', title: '단일 원료 동결건조 간식', pick: '원료가 한 가지인 것 — 먹고 탈이 난 재료를 찾기 쉬워요', q: '강아지 동결건조 간식', icon: 'bone', score: (p) => (has(p, 'skin') ? 7 : 3) },
+  { id: 'dog-treat-handmade', species: 'dog', cat: 'treat', title: '수제 간식', pick: '원료가 한두 가지로 짧게 적힌 것 — 하루 열량의 10% 안에서', q: '강아지 수제간식', icon: 'bone', score: () => 0 },
 
   // ── 강아지 · 장난감 ──
   { id: 'dog-toy-nose', species: 'dog', cat: 'toy', title: '노즈워크 매트', pick: '천 사이에 간식을 숨겨 냄새로 찾게 하는 매트', q: '강아지 노즈워크 매트', icon: 'nose', score: (p) => (has(p, 'prey', 'separation') ? 8 : 6) },
@@ -350,4 +353,12 @@ export const PAGE_SHOP: Record<string, { label: string; ids: string[] }> = {
   // 음식 페이지 — 사람 음식 대신 주는 반려동물 전용 간식(「안전한」 같은 보증 문구 없이 쓰임만)
   'can-eat-dog': { label: '강아지 전용 간식', ids: ['dog-treat-single', 'dog-treat-training', 'dog-treat-dental-small'] },
   'can-eat-cat': { label: '고양이 전용 간식', ids: ['cat-treat-lick', 'cat-treat-freeze', 'cat-treat-dental'] },
+  // 사료·간식 고르기 가이드(2026-12-03)
+  'dog-fresh-food': { label: '강아지 화식·사료', ids: ['dog-food-fresh', 'dog-food-adult-small', 'dog-food-adult-medium'] },
+  'dog-homemade-treats': { label: '강아지 간식', ids: ['dog-treat-handmade', 'dog-treat-single', 'dog-treat-training'] },
+  'cat-wet-dry-food': { label: '고양이 사료와 물', ids: ['cat-food-wet', 'cat-food-adult', 'cat-home-fountain'] },
+  'pet-food-grade': { label: '강아지·고양이 사료', ids: ['dog-food-adult-small', 'dog-food-adult-medium', 'cat-food-adult'] },
+  // 눈물 자국 글엔 「눈물 사료·영양제」도, 「눈물 자국 거즈」 검색도 붙이지 않는다 — 본문이 「시판 제품은 연구로 효과가 입증되지 않았다(VCA)」고 말하고,
+  // 검색어가 「눈물 사료」라 상품을 붙이면 효능을 암시하게 된다. 병원 갈 때 쓰는 이동장만(증상 글과 같은 규칙)
+  'dog-tear-stain': { label: '병원 갈 때 쓰는 이동장', ids: ['dog-home-crate'] },
 };

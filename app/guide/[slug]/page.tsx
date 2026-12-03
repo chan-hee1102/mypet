@@ -14,6 +14,8 @@ import { PUBLISHED, UPDATED } from '@/lib/breedSeo';
 const NEW_GUIDES = new Set(['found-stray-pet', 'neutered-food-amount', 'kibble-cup-grams', 'kitten-weight-by-week']);
 /** 2026-11-22에 연 법·제도 가이드 — 처음 낸 날·고친 날 모두 그날(조문 기준일은 본문 「시행」 줄) */
 const LAW_DAY = '2026-11-22';
+/** 2026-12-03에 연 사료·간식 고르기 가이드(body 'feeding') */
+const FEEDING_DAY = '2026-12-03';
 
 /**
  * 정보 가이드 상세 — 검색·AI 답변엔진 유입의 본체.
@@ -66,8 +68,8 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
       inLanguage: 'ko',
       mainEntityOfPage: url,
       // 2026-11-19: 날짜·운영자(@id = SiteJsonLd의 카이랩)·이미지 — 생성형 검색은 「누가·언제」를 인용 판단에 쓴다
-      datePublished: g.body === 'law' ? LAW_DAY : NEW_GUIDES.has(g.slug) ? UPDATED : PUBLISHED,
-      dateModified: g.body === 'law' ? LAW_DAY : UPDATED,
+      datePublished: g.body === 'feeding' ? FEEDING_DAY : g.body === 'law' ? LAW_DAY : NEW_GUIDES.has(g.slug) ? UPDATED : PUBLISHED,
+      dateModified: g.body === 'feeding' ? FEEDING_DAY : g.body === 'law' ? LAW_DAY : UPDATED,
       image: `${SITE.url}/opengraph-image`,
       author: { '@id': `${SITE.url}/#org` },
       publisher: { '@id': `${SITE.url}/#org` },
@@ -161,7 +163,7 @@ export default function GuidePage({ params }: { params: { slug: string } }) {
           ))}
         </ul>
         <p className="gdisclaimer">
-          <Icon name="info" size={14} /> 마지막 확인 {UPDATED.replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, m, d) => `${y}년 ${Number(m)}월 ${Number(d)}일`)} · <Link href="/sources">정보 기준</Link>
+          <Icon name="info" size={14} /> 마지막 확인 {(g.body === 'feeding' ? FEEDING_DAY : g.body === 'law' ? LAW_DAY : UPDATED).replace(/^(\d+)-(\d+)-(\d+)$/, (_, y, m, d) => `${y}년 ${Number(m)}월 ${Number(d)}일`)} · <Link href="/sources">정보 기준</Link>
         </p>
         <p className="gdisclaimer">
           <Icon name="info" size={14} /> 이 글은 일반적인 정보이며 <b>수의사의 진찰과 진료를 대신하지 않아요.</b>

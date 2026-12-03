@@ -831,6 +831,22 @@ body:has(.fx-cta) .site-footer{padding-bottom:140px}
 .bsub a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--pill);background:var(--lime-soft);color:var(--forest);font-size:15px;font-weight:600;text-decoration:none}
 .bsub a:hover{background:var(--green100)}
 .bsub a[aria-current=page]{background:var(--forest);color:var(--lime)}
+/* 종류 목록 사진 칸(2026-12-03) — 휴대폰 2칸·PC 4칸 같은 폭 격자, 카드 전체가 링크(화살표·눌림 표시), 사진 아래 작가·라이선스(필수 표기) */
+.lgal{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lgal li{min-width:0;display:flex;flex-direction:column;gap:4px}
+.lgal-card{position:relative;display:flex;flex-direction:column;border-radius:var(--r);background:var(--white);border:1px solid var(--grey200);overflow:hidden;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.lgal-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(22,51,0,.10);border-color:var(--grey300)}
+.lgal-card:active{transform:scale(.98)}
+.lgal-img{display:block;aspect-ratio:4/3;background:var(--grey50);overflow:hidden}
+.lgal-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lgal-txt{display:flex;flex-direction:column;gap:2px;padding:10px 30px 12px 12px;min-width:0}
+.lgal-txt b{font-size:15px;color:var(--grey900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgal-txt span{font-size:13px;color:var(--grey600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgal-go{position:absolute;right:10px;bottom:14px;width:22px;height:22px;border-radius:50%;background:var(--lime-soft);color:var(--forest);font-size:16px;line-height:21px;text-align:center;font-weight:700}
+.lgal-cap{font-size:11px;line-height:1.4;color:var(--grey500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgal-cap a{color:var(--grey500)}
+@media(max-width:767px){.lgal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(prefers-reduced-motion:reduce){.lgal-card{transition:none}.lgal-card:hover,.lgal-card:active{transform:none}}
 .blinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:12px}
 .blinks a{padding:10px 4px;border-bottom:1px solid var(--grey100);color:var(--forest);font-size:15px;font-weight:600;text-decoration:none}
 .blinks a:hover{color:var(--green700)}
