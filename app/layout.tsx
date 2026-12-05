@@ -17,6 +17,16 @@ import { TopCards } from '@/components/TopCards';
 import { Disclosure } from '@/components/board/ShopCards';
 import { TOP_CARDS } from '@/lib/topCards';
 
+/** 만든 곳(TAIF)의 다른 공개 서비스 — 이 사이트는 뺀다. 비공개 사이트는 넣지 않는다 */
+const FAMILY_SITES = [
+  { name: 'KOSTOCK 주식 테마', url: 'https://kostock.taif.kr' },
+  { name: '팔자직설 사주풀이', url: 'https://saju.taif.kr' },
+  { name: '직장인 계산기', url: 'https://calc.taif.kr' },
+  { name: '성향 테스트', url: 'https://test.taif.kr' },
+  { name: '결혼·이사 비용 계산기', url: 'https://cost.taif.kr' },
+  { name: '소원 비행기', url: 'https://wish.taif.kr' },
+];
+
 /*
   2026-11-19 전면 개편 — 「키우기 안내판」. 2,900원 리포트(결제·AI 답변)는 전부 걷어냈다.
   수익은 품종별 준비물 카드의 쿠팡 파트너스 수수료(lib/shop.ts). 대가성 문구는 머리 띠 바로 아래(맨 위 「준비물 1순위」 카드 위, 2026-12-01)와 꼬리말에.
@@ -113,6 +123,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href="https://cleaner.imch.app/?utm_source=mypet&utm_medium=footer">청소기픽</a>
               <span aria-hidden="true"> · </span>
               <a href="https://air.imch.app/?utm_source=mypet&utm_medium=footer">공기픽</a>
+            </p>
+            {/* 만든 곳(TAIF)의 다른 공개 서비스 — 구글이 새 사이트를 찾을 길(2026-12-05, taif.kr 바닥글 「만든 서비스」와 같은 목록) */}
+            <p className="footer-family">
+              TAIF가 만든 다른 서비스{' '}
+              {FAMILY_SITES.map((s, i) => (
+                <span key={s.url}>
+                  {i > 0 && <span aria-hidden="true"> · </span>}
+                  <a href={s.url}>{s.name}</a>
+                </span>
+              ))}
             </p>
             {/* 운영자 정보 — 결제를 걷어내 통신판매 표기 의무는 없지만, 쿠팡 파트너스 수익을 내는 사업자라 그대로 밝힌다 */}
             <details className="biz-fold">
